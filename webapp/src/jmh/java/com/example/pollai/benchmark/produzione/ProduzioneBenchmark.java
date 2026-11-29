@@ -23,7 +23,6 @@ import static org.mockito.Mockito.when;
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
 @State(Scope.Thread)
-@DynamicHalt(model = "oscnn")
 public class ProduzioneBenchmark {
 
     private ProduzioneService produzioneService;
