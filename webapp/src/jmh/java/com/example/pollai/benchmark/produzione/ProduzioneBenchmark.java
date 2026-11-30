@@ -4,24 +4,20 @@ import com.example.pollai.pollaio.Pollaio;
 import com.example.pollai.produzione.DatiProduzione;
 import com.example.pollai.produzione.ProduzioneDAO;
 import com.example.pollai.produzione.ProduzioneService;
-import org.hibernate.annotations.DynamicInsert;
 import org.openjdk.jmh.annotations.*;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.lang.reflect.Proxy;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.nullable;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 @Measurement(iterations = 10, time = 3, timeUnit = TimeUnit.SECONDS)
 @Fork(3)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
+@DynamicHalt(model = "oscnn")
 @State(Scope.Thread)
 public class ProduzioneBenchmark {
 
@@ -30,33 +26,41 @@ public class ProduzioneBenchmark {
 
     private Pollaio pollaio;
     private DatiProduzione produzione;
-
     private LocalDate dataBenchmark;
-
-    private List<Integer> uova;
 
     @Param({"10", "100", "1000", "10000"})
     private int numeroElementi;
 
     @Setup(Level.Trial)
     public void setupTrial() {
-        produzioneDAO = mock(ProduzioneDAO.class);
-        produzioneService = new ProduzioneService();
-        ReflectionTestUtils.setField(produzioneService, "produzioneDAO", produzioneDAO);
-        dataBenchmark = LocalDate.of(2026, 1, 1);
-        uova = new ArrayList<>();
-
+        List<Integer> uova = new ArrayList<>();
         for (int i = 0; i < numeroElementi; i++) {
             uova.add(10);
         }
 
-        when(produzioneDAO.save(any(DatiProduzione.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        produzioneDAO = (ProduzioneDAO) Proxy.newProxyInstance(
+                ProduzioneDAO.class.getClassLoader(),
+                new Class<?>[]{ProduzioneDAO.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "save":
+                            return args[0];
+                        case "findUovaAfterDate":
+                            return uova;
+                        case "hashCode":
+                            return System.identityHashCode(proxy);
+                        case "equals":
+                            return proxy == args[0];
+                        case "toString":
+                            return "ProduzioneDAO-stub";
+                        default:
+                            return null;
+                    }
+                });
 
-        when(produzioneDAO.findUovaAfterDate(
-                nullable(Long.class),
-                any(LocalDate.class)
-        )).thenReturn(uova);
+        produzioneService = new ProduzioneService();
+        ReflectionTestUtils.setField(produzioneService, "produzioneDAO", produzioneDAO);
+        dataBenchmark = LocalDate.of(2026, 1, 1);
     }
 
     @Setup(Level.Invocation)
