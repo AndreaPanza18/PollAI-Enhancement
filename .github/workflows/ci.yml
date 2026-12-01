@@ -25,16 +25,6 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
-
-    - name: Install AMBER JMH (1.37-extended)
-      run: >
-        mvn -B install:install-file
-        -Dfile=libs/jmh-core-1.37-all.jar
-        -DgroupId=org.openjdk.jmh
-        -DartifactId=jmh-core
-        -Dversion=1.37-extended
-        -Dpackaging=jar
-        -DgeneratePom=true
         
     - name: Build with Maven
       run: mvn -B -ntp clean verify
