@@ -2,6 +2,7 @@
 **/target/
 !.mvn/wrapper/maven-wrapper.jar
 HELP.md
+/webapp/dependency-reduced-pom.xml
 
 # Flutter
 frontend/

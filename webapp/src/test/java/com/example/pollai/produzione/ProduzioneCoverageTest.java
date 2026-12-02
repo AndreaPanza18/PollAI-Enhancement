@@ -74,11 +74,11 @@ class ProduzioneCoverageTest {
         production.setId(4L);
         LocalDate date = LocalDate.of(2025, 2, 1);
         when(produzioneDAO.save(production)).thenReturn(production);
-        when(produzioneDAO.findUovaAfterDate(4L, date)).thenReturn(List.of(3, 5, 2));
+        when(produzioneDAO.sumUovaAfterDate(4L, date)).thenReturn(10);
 
         assertSame(production, produzioneService.aggiornaUovaGiorno(6, production, date));
         assertEquals(6, production.cercaPerGiorno(date));
         assertEquals(10, produzioneService.getProduzionePeriodo(date, production));
-        verify(produzioneDAO).findUovaAfterDate(4L, date);
+        verify(produzioneDAO).sumUovaAfterDate(4L, date);
     }
 }

@@ -68,7 +68,7 @@ We moved the sum to the database and run the `ProduzioneBenchmark.java` one more
 
 | `numeroElementi` | 10 | 100 | 1000 | 10000 |
 |---|---:|---:|---:|---:|
-| `getProduzionePeriodo()` | - | - | - | - |
+| `getProduzionePeriodo()` | 20.25 | 20.23 | 20.24 | 20.10 |
 
 ### JMH warmups vs AMBER
 We compared two approaches on `ProduzioneBenchmark.java`, using the same parameters for both methods.

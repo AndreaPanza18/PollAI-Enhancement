@@ -37,6 +37,7 @@ public class ProduzioneBenchmark {
         for (int i = 0; i < numeroElementi; i++) {
             uova.add(10);
         }
+        int totale = numeroElementi * 10;
 
         produzioneDAO = (ProduzioneDAO) Proxy.newProxyInstance(
                 ProduzioneDAO.class.getClassLoader(),
@@ -47,6 +48,8 @@ public class ProduzioneBenchmark {
                             return args[0];
                         case "findUovaAfterDate":
                             return uova;
+                        case "sumUovaAfterDate":
+                            return totale;
                         case "hashCode":
                             return System.identityHashCode(proxy);
                         case "equals":
