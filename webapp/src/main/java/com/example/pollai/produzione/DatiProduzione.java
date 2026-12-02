@@ -14,46 +14,83 @@ import java.util.TreeMap;
 public class DatiProduzione {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private /*@ spec_public @*/ Long id;
 
     @OneToOne
     @JoinColumn(name = "pollaio_id", nullable = false)
-    private Pollaio pollaio;
+    private /*@ spec_public @*/ Pollaio pollaio;
 
     @ElementCollection
     @CollectionTable(name = "uova_per_data", joinColumns = @JoinColumn(name = "produzione_id"))
     @MapKeyColumn(name = "data")
     @Column(name = "uova")
-    private /*@ non_null @*/ Map<LocalDate, Integer> uovaPerGiorno = new HashMap<>();
+    private /*@ spec_public non_null @*/ Map<LocalDate, Integer> uovaPerGiorno = new HashMap<>();
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == id;
+      @*/
     public /*@ pure @*/ Long getId() {
         return id;
     }
 
-    public void setPollaio(Pollaio pollaio){
-        this.pollaio = pollaio;
+    /*@ public normal_behavior
+      @   assignable this.id;
+      @   ensures this.id == id;
+      @*/
+    public void setId(Long id) {
+        this.id = id;
     }
 
-    public /*@ pure @*/ Pollaio getPollaio(){
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == pollaio;
+      @*/
+    public /*@ pure @*/ Pollaio getPollaio() {
         return pollaio;
     }
 
+    /*@ public normal_behavior
+      @   assignable this.pollaio;
+      @   ensures this.pollaio == pollaio;
+      @*/
+    public void setPollaio(Pollaio pollaio) {
+        this.pollaio = pollaio;
+    }
+
+    // skipesc: la copia in TreeMap dipende dalle specifiche JDK di TreeMap, troppo deboli per il prover
+    /*@ public normal_behavior
+      @   ensures \result != null;
+      @*/
     public /*@ skipesc @*/ Map<LocalDate, Integer> getUovaPerGiorno() {
         return new TreeMap<>(uovaPerGiorno);
     }
 
+    /*@ public normal_behavior
+      @   requires uovaPerGiorno != null;
+      @   assignable this.uovaPerGiorno;
+      @   ensures this.uovaPerGiorno == uovaPerGiorno;
+      @*/
     public void setUovaPerGiorno(/*@ non_null @*/ Map<LocalDate, Integer> uovaPerGiorno) {
         this.uovaPerGiorno = uovaPerGiorno;
     }
 
+    // Le uova prodotte in un giorno non possono essere negative; dopo l'inserimento il valore è leggibile per quel giorno
+    /*@ public behavior
+      @   requires date != null && num != null && num.intValue() >= 0;
+      @   assignable \everything;
+      @   ensures uovaPerGiorno.get(date) == num;
+      @   signals_only RuntimeException;
+      @*/
     public void aggiungiUova(/*@ non_null @*/ LocalDate date, /*@ non_null @*/ Integer num){
         uovaPerGiorno.put(date, num);
     }
 
+    // Restituisce sempre un valore: -1 se per quel giorno non ci sono dati
+    /*@ public normal_behavior
+      @   requires date != null;
+      @   ensures \result != null;
+      @*/
     public /*@ pure @*/ Integer cercaPerGiorno(LocalDate date){
         Integer uova = uovaPerGiorno.get(date);  // Get the value, it may be null
         if (uova == null) {

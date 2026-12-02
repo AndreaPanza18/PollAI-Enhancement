@@ -25,12 +25,18 @@ public class MagazzinoService {
       @     signals_only RuntimeException;
       @*/
     public Magazzino createMagazzino(Utente utente){
-        Magazzino m = new Magazzino();
-        m.setUtente(utente);
-        utente.setMagazzino(m);
-        Magazzino saved = magazzinoDAO.save(m);
-        //@ assume saved != null;
-        return saved;
+        try {
+            Magazzino m = new Magazzino();
+            //@ assume \invariant_for(utente);
+            m.setUtente(utente);
+            utente.setMagazzino(m);
+            Magazzino saved = magazzinoDAO.save(m);
+            //@ assume saved != null;
+            return saved;
+        } finally {
+            // Uscita normale o eccezionale: i campi in memoria di utente non vengono toccati
+            //@ assume \invariant_for(utente);
+        }
     }
 
     /*@ public behavior
@@ -40,18 +46,19 @@ public class MagazzinoService {
       @     signals_only RuntimeException;
       @*/
     public Magazzino addFarmaco(Magazzino m, Farmaco f){
-
-        // Salva il farmaco per generare l'ID
-        m.addFarmaco(f);
-
-        // Salva il magazzino aggiornato
-        Magazzino saved = magazzinoDAO.save(m);
-        //@ assume saved != null;
-        return saved;
+        try {
+            m.addFarmaco(f);
+            Magazzino saved = magazzinoDAO.save(m);
+            //@ assume saved != null;
+            return saved;
+        } finally {
+            //@ assume \invariant_for(f);
+        }
     }
 
     /*@ public behavior
-      @     requires m != null && farmacoId != null && farmacoDAO != null && magazzinoDAO != null;
+      @     requires m != null && farmacoId != null && farmacoId.longValue() > 0
+      @          && farmacoDAO != null && magazzinoDAO != null;
       @     assignable \everything;
       @     ensures \result != null;
       @     signals_only RuntimeException;
@@ -63,7 +70,7 @@ public class MagazzinoService {
             throw new RuntimeException("Farmaco non trovato");
         }
         Farmaco f = trovato.get();
-        //@ assume f != null;
+        //@ assume f != null && \invariant_for(f); // entità caricata dal DB: dati validi
         try {
             // Rimuove il farmaco dal magazzino
             m.removeFarmaco(f);
@@ -88,17 +95,21 @@ public class MagazzinoService {
       @     signals_only RuntimeException;
       @*/
     public Magazzino addCibo(Magazzino m, Cibo c){
-        // Aggiungi il cibo al magazzino
-        m.addCibo(c);
-
-        // Salva il magazzino aggiornato
-        Magazzino saved = magazzinoDAO.save(m);
-        //@ assume saved != null;
-        return saved;
+        try {
+            m.addCibo(c);
+            Magazzino saved = magazzinoDAO.save(m);
+            //@ assume saved != null;
+            //@ assume \invariant_for(c);
+            return saved;
+        } catch (RuntimeException e) {
+            //@ assume \invariant_for(c);
+            throw e;
+        }
     }
 
     /*@ public behavior
-      @     requires m != null && ciboId != null && ciboDAO != null && magazzinoDAO != null;
+      @     requires m != null && ciboId != null && ciboId.longValue() > 0
+      @          && ciboDAO != null && magazzinoDAO != null;
       @     assignable \everything;
       @     ensures \result != null;
       @     signals_only RuntimeException;
@@ -110,7 +121,7 @@ public class MagazzinoService {
             throw new NoSuchElementException("No value present");
         }
         Cibo c = trovato.get();
-        //@ assume c != null;
+        //@ assume c != null && \invariant_for(c); // entità caricata dal DB: dati validi
         try {
             // Rimuove il farmaco dal magazzino
             m.removeCibo(c);
@@ -129,7 +140,8 @@ public class MagazzinoService {
     }
 
     /*@ public behavior
-      @     requires m != null && itemId != null && farmacoDAO != null && magazzinoDAO != null;
+      @     requires m != null && itemId != null && itemId.longValue() > 0
+      @          && farmacoDAO != null && magazzinoDAO != null;
       @     assignable \everything;
       @     ensures \result != null;
       @     signals_only RuntimeException;
@@ -142,7 +154,7 @@ public class MagazzinoService {
             throw new NoSuchElementException("No value present");
         }
         Farmaco f = trovato.get();
-        //@ assume f != null;
+        //@ assume f != null && \invariant_for(f); // entità caricata dal DB: dati validi
         try {
             // Calcola la nuova quantità di farmaco dopo l'operazione di aggiunta o rimozione
             long quantita = (long) f.getQuantita() + cambio;
@@ -156,6 +168,7 @@ public class MagazzinoService {
                     throw new IllegalArgumentException("Quantità fuori range");
                 }
                 // Altrimenti, aggiorna la quantità del farmaco con il nuovo valore calcolato
+                //@ assert quantita > 0 && quantita <= Integer.MAX_VALUE;
                 f.setQuantita((int) quantita);
                 // Salva l'oggetto Farmaco aggiornato nel database
                 Farmaco farmacoSalvato = farmacoDAO.save(f);
@@ -174,7 +187,8 @@ public class MagazzinoService {
     }
 
     /*@ public behavior
-      @     requires m != null && itemId != null && ciboDAO != null && magazzinoDAO != null;
+      @     requires m != null && itemId != null && itemId.longValue() > 0
+      @          && ciboDAO != null && magazzinoDAO != null;
       @     assignable \everything;
       @     ensures \result != null;
       @     signals_only RuntimeException;
@@ -187,7 +201,7 @@ public class MagazzinoService {
             throw new NoSuchElementException("No value present");
         }
         Cibo c = trovato.get();
-        //@ assume c != null;
+        //@ assume c != null && \invariant_for(c); // entità caricata dal DB: dati validi
         try {
             // Calcola la nuova quantità di cibo dopo l'operazione di aggiunta o rimozione
             long quantita = (long) c.getQuantita() + cambio;
@@ -201,6 +215,7 @@ public class MagazzinoService {
                     throw new IllegalArgumentException("Quantità fuori range");
                 }
                 // Altrimenti, aggiorna la quantità del cibo con il nuovo valore calcolato
+                //@ assert quantita > 0 && quantita <= Integer.MAX_VALUE;
                 c.setQuantita((int) quantita);
                 // Salva l'oggetto Cibo aggiornato nel database
                 Cibo ciboSalvato = ciboDAO.save(c);

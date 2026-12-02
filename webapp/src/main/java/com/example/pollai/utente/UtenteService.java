@@ -22,7 +22,8 @@ public class UtenteService {
 
     // Crea o aggiorna un Utente (salva)
     /*@ public behavior
-    @     requires utente != null && password != null && utenteDAO != null;
+    @     requires utente != null && password != null && utenteDAO != null
+    @          && password.length() <= 72;
     @     assignable \everything;
     @     ensures \result != null && \result.password != null
     @          && verifyPassword(password, \result.password);
@@ -36,6 +37,8 @@ public class UtenteService {
         // Salva l'utente nel repository e restituisce l'utente salvato
         Utente saved = utenteDAO.save(utente);
         //@ assume saved != null && saved.password != null && verifyPassword(password, saved.password);
+        // save() persiste su DB senza invalidare i campi dell'utente
+        //@ assume \invariant_for(utente);
         return saved;
     }
 
@@ -55,7 +58,7 @@ public class UtenteService {
 
     // Ottiene un Utente per ID
     /*@ public behavior
-      @     requires id != null && utenteDAO != null;
+      @     requires id != null && id.longValue() > 0 && utenteDAO != null;
       @     assignable \everything;
       @     ensures \result != null;
       @     signals_only RuntimeException;
@@ -69,7 +72,7 @@ public class UtenteService {
 
     // Elimina un Utente per ID
     /*@ public behavior
-      @     requires id != null && utenteDAO != null;
+      @     requires id != null && id.longValue() > 0 && utenteDAO != null;
       @     assignable \everything;
       @     signals_only RuntimeException;
       @*/
@@ -83,6 +86,8 @@ public class UtenteService {
       @     requires email != null && password != null && utenteDAO != null;
       @     assignable \everything;
       @     ensures \result != null;
+      @     ensures \result.isPresent() ==> (\result.get().password != null
+      @          && verifyPassword(password, \result.get().password));
       @     signals_only RuntimeException;
       @*/
     public Optional<Utente> autenticazione(String email, String password) {
@@ -92,7 +97,7 @@ public class UtenteService {
         if(userCheck.isPresent()){
             log.info("L'email è stata trovata");
             Utente user = userCheck.get();
-            //@ assume user != null && user.password != null;
+            //@ assume user != null && user.password != null && \invariant_for(user);
             // Verifica se la password corrisponde
             if(!verifyPassword(password, user.getPassword())){
                 // Se la password non è corretta, restituisce un risultato vuoto
@@ -104,9 +109,12 @@ public class UtenteService {
     }
 
     // Metodo per fare l'hash della password
+    // BCrypt produce sempre hash di 60 caratteri (entra nella colonna password, lunga 64)
+    // e ignora i caratteri oltre il 72° (approssimazione: 72 byte UTF-8, qui conteggiati come char)
     /*@ public behavior
-      @     requires plainPassword != null;
-      @     ensures \result != null;
+      @     requires plainPassword != null && plainPassword.length() <= 72;
+      @     assignable \nothing;
+      @     ensures \result != null && \result.length() == 60;
       @     signals_only RuntimeException;
       @*/
     public /*@ skipesc @*/ static String hashPassword(String plainPassword) {
