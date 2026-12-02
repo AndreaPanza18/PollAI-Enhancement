@@ -20,7 +20,7 @@ We configured the class with the following annotations:
 - `@DynamicHalt(model = "oscnn")`: delegates the warmup steps to AMBER dynamic halting with the `oscnn` model;
 - `@State(Scope.Thread)`, with `@Param({"10", "100", "1000", "10000"})` for the number of daily values returned for the period.
 
-To only measure the service logic, `ProduzioneDAO` has been replaced by a `java.lang.reflect.Proxy` stub, eliminating the database latency.
+To measure only the service logic, `ProduzioneDAO` has been replaced by a `java.lang.reflect.Proxy` stub, eliminating the database latency.
 The `produzione` and `pollaio` objects are recreated before each invocation using the annotation `@Setup(Level.Invocation)`.
 
 ## JU2JMH
@@ -58,6 +58,8 @@ After running the `ProduzioneBenchmark.java`, we identified `getProduzionePeriod
 
 | `numeroElementi` | 10 | 100 | 1000 | 10000 |
 |---|---:|---:|---:|---:|
+| `createProduzione()` | 22.51 | 22.56 | 22.64 | 22.63 |
+| `aggiornaUovaGiorno()` | 28.27 | 28.04 | 28.46 | 28.66 |
 | `getProduzionePeriodo()` | 23.94 | 57.91 | 369.18 | 3496.74 |
 
 
