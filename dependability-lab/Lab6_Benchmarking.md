@@ -75,4 +75,4 @@ We moved the sum to the database and run the `ProduzioneBenchmark.java` one more
 ### JMH warmups vs AMBER
 We compared two approaches on `ProduzioneBenchmark.java`, using the same parameters for both methods.
 
-JMH with default warmup settings finished in a shorter total time (48:33 min against to 10:15 h for AMBER), but registered generally higher average time per operation (about +10% on average) and a much bigger margin of error (1-10% against 0.5% for AMBER).
+JMH with default warmup settings finished in a shorter total time (48:33 min against 10:15 h for AMBER), but registered generally higher average time per operation (about +10% on average) and a much bigger margin of error (1-10% against 0.5% for AMBER).
