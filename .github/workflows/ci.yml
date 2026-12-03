@@ -40,12 +40,14 @@ jobs:
           fail_ci_if_error: false
 
   security:
-    needs: test
     runs-on: ubuntu-latest
     name: Security Checks
+    needs: test
+
     permissions:
       contents: read
       security-events: write
+      vulnerability-alerts: read
 
     steps:
       - name: Checkout code
@@ -73,18 +75,18 @@ jobs:
           category: "/language:java"
 
       - name: Check for open Dependabot alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open" --jq 'length')
           if [ "$ALERTS" -gt 0 ]; then
             echo "Open Dependabot alerts found: $ALERTS"
             exit 1
           fi
-        env:
-          GH_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
 
   # Publish images only after CI succeeds on the trusted branch.
   build-docker:
-    needs: test
+    needs: [test, security]
     if: github.event_name == 'push' && github.ref == 'refs/heads/dependability'
     uses: ./.github/workflows/docker-build.yml
     secrets: inherit
