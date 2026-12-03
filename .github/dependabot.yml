@@ -1,0 +1,14 @@
+version: 2
+
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    target-branch: "dependability"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    assignees:
+      - "AndreaPanza18"
+    commit-message:
+      prefix: "deps:"
+      include: "scope"
