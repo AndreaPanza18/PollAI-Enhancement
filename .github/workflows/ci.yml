@@ -72,15 +72,15 @@ jobs:
         with:
           category: "/language:java"
 
-      - name: Check for Dependabot alerts
+      - name: Check for open Dependabot alerts
         run: |
-          ALERTS=$(gh api repos/${{ github.repository }}/dependabot/alerts --jq 'length')
+          ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open" --jq 'length')
           if [ "$ALERTS" -gt 0 ]; then
-            echo "Dependabot alerts found!"
+            echo "Open Dependabot alerts found: $ALERTS"
             exit 1
           fi
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
 
   # Publish images only after CI succeeds on the trusted branch.
   build-docker:
