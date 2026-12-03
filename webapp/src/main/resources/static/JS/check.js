@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         // Validazione email
-        const emailPattern = new RegExp(/^[A-z0-9._%+-]+@[A-z0-9.-]+\.[A-z]{2,10}$/);
+        const emailPattern = new RegExp(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,10}$/);
         if (!emailPattern.test(email)) {
             displayError("emailError", "Invalid email. Please use the correct format.");
             isValid = false;
