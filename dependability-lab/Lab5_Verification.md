@@ -1,30 +1,69 @@
 # Lab 5: Formal Verification with JML
 
-We used JML (Java Modeling Language) annotations and OpenJML's Extended Static Checker (ESC) to specify and statically verify selected properties of the Java code. ESC checks whether the implementation satisfies the written specifications; it does not execute the application or replace runtime tests.
+To check and verify some selected properties of the code, we used JML annotations with Extended Static Checker (ESC) for static analysis and Runtime Assertion Checking (RAC) for runtime analysis.
 
-## JML choices
+## JML Verification Procedure
 
-- `nullable_by_default` makes references non-null by default. We used `nullable` for values that may be absent and `non_null` for required values, such as the elements of the coop and warehouse lists.
-- Method contracts use `requires` to state preconditions, `ensures` to state guarantees on normal return, and `signals_only` to restrict the exception types considered. For example, `UtenteService` requires non-null inputs and a repository before saving or authenticating a user.
-- `assignable` describes which state a method may modify. We used `\\everything` where repository calls or other side effects make a narrower frame difficult to specify, and a precise field frame for the password setter in `Utente`.
-- `pure` marks getters and password verification as methods that do not modify state. `spec_public` exposes selected private fields to specifications without changing their Java visibility.
-- `assume` supplies facts about framework-managed or repository-returned values, such as Spring's injected repository and DAO results. These assumptions help ESC reason across code whose behavior is external to the analyzed method; they are trusted premises, not properties proven by JML.
-- `skipesc` excludes code that ESC cannot meaningfully analyze, such as BCrypt hashing and `toString`. `code_bigint_math` makes the food quantity sum use mathematical integer arithmetic during checking, avoiding Java `int` overflow in that specification context.
+The formal verification was defined on 10 annotated classes (8 entities and 2 services):
+- `Cibo.java`;
+- `Farmaco.java`;
+- `Magazzino.java`;
+- `Notifica.java`;
+- `Gallina.java`;
+- `Pollaio.java`;
+- `DatiProduzione.java`;
+- `Utente.java`;
+- `UtenteService.java`;
+- `MagazzinoService.java`.
 
-## Running OpenJML
 
-From the repository root, move to the `webapp` directory, copy Maven dependencies to `target/libs`, then run OpenJML on the source file to verify:
-
-```powershell
-cd webapp
-..\mvnw dependency:copy-dependencies "-DoutputDirectory=target/libs"
-cmd /c '"C:\Dev\openjml-windows-21.0.29\openjml.bat" --esc -cp "target/libs/\*" -sourcepath src/main/java src/main/java/com/example/pollai/utente/UtenteService.java'
+After installing the OpenJML tool, we followed an increasal iterative method to define the annotations to add or remove:
+1. We wrote some minimal annotations for `UtenteService.java` class, letting the tool teach us the classes to verify. We annotated each method with:
+```c
+/*@ public behavior
+@     requires <minimal requirement>
+@     assignable \everything;
+@     ensures \result != null;
+@     signals_only RuntimeException;
+@*/
 ```
+2. We executed the ESC check on `UtenteService.java`, obtaining a list of classes and methods to annotate, with a detailed list of validation errors.
+3. We issued each point of the list, adding basic annotations to each of the reported classes.
+4. We re-executed the ESC check on the service, obtaining a new (often longer) list of issues to resolve.
+5. Once the ESC check showed no more validation errors, we implemented detailed annotations on the dependency classes (entities);
+6. We executed the ESC check on each individual dependency class, issuing any validation error;
+7. We detailed the service annotations and re-executed the ESC check on it, issuing any new validation error;
+8. We executed the RAC check, ensuring no runtime issues are present;
+9. We repeated the same procedure for `MagazzinoService.java`, until the static analysis showed no verification errors.
 
-The first command changes to the module directory. The second downloads or copies the dependencies required to resolve the project's external types. The third launches OpenJML in ESC mode, supplies the dependencies and source path, and selects `UtenteService.java` as the file to check. To check another class, replace the final source-file path with the path of that class.
+## Specifications
 
-## What was checked
+The annotations we used can be grouped into the following macro-categories:
 
-The selected verification target is `UtenteService`. Its contracts describe the expected input conditions for saving, listing, retrieving, deleting, and authenticating users, along with guarantees such as a non-null result and a password hash that verifies against the supplied password. The checker also analyzes nullability and the declared method effects along the paths in these methods. BCrypt operations are marked `skipesc`, so their internal implementation is not verified; the `assume` statements about injected dependencies and DAO results are taken as given.
+1. Nullity annotations - which references are allowed to be `null`
+2. Visibility annotations - expose private fields to the specifications
+3. Class invariants - properties that must always hold for every object
+4. Method contracts - what a method requires, guarantees, modifies and throws
+5. Purity - marks side-effect free methods, so they can be used in specifications
+6. Special expressions - JML keywords for the clauses (`\result`, `\nothing`, `\invariant_for`, `==>`)
+7. Inline assertions - properties assumed or checked inside the method body
+8. Arithmetic mode - mathematical integer arithmetic, with no overflow errors
+9. Tool directives - exclude from the ESC check methods that depend on unspecified libraries
 
-Other JML annotations are present in domain classes including `Utente`, `Pollaio`, and `Magazzino`, but the command above selects only `UtenteService.java` as its verification target. The result therefore does not establish that every class or the entire application has been formally verified.
+## Results
+
+### ESC
+The static analysis is invoked by using the flag `-esc` on each of the annotated classes.
+
+All verification errors have been resolved, the check can be confirmed with the script `.\scripts\Lab5.ps1 -Mode ESC`.
+
+### RAC
+The runtime analysis is invoked by using the flag `-rac` on a predefined `RacDriver.java` class.
+
+- The `setNotifica()` method was excluded from runtime analysis with RAC due to `code_bigint_math` requiring a runtime class not present in OpenJML 21.
+
+All verification errors have been resolved, the check can be confirmed with the script `.\scripts\Lab5.ps1 -Mode RAC`.
+
+## Conclusions
+
+The JML formal verification must be taken in incremental steps, starting from the lowest level (entities with no dependencies) and gradually annotating complex classes.
