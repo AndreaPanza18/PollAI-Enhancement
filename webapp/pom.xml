@@ -69,7 +69,7 @@
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-test</artifactId>
-			<version>7.0.9</version>
+			<version>7.2.0</version>
 			<scope>test</scope>
 		</dependency>
 		<!-- I test esistenti sono scritti in JUnit 4: serve l'API e il vintage engine per eseguirli su JUnit Platform -->
