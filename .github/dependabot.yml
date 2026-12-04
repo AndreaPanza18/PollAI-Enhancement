@@ -3,7 +3,7 @@ version: 2
 updates:
   - package-ecosystem: "maven"
     directory: "/"
-    target-branch: "dependability"
+    target-branch: "main"
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10

@@ -16,7 +16,7 @@ jobs:
   build-docker:
     runs-on: ubuntu-latest
     name: Build and Push Docker Images
-    if: github.ref == 'refs/heads/dependability'
+    if: github.ref == 'refs/heads/main'
 
     steps:
       - name: Checkout

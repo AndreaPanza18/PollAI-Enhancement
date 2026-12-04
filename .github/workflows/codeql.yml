@@ -3,9 +3,9 @@ name: CodeQL Analysis
 
 on:
   push:
-    branches: [ "dependability" ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ "dependability" ]
+    branches: [ "main" ]
 
 jobs:
   analyze:
