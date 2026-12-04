@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.13</version>
+		<version>4.0.8</version>
 		<relativePath/>
 	</parent>
 
@@ -47,6 +47,7 @@
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+			<version>5.1.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.mindrot</groupId>
@@ -63,11 +64,13 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
+			<version>4.0.10</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-test</artifactId>
+			<version>7.0.7</version>
 			<scope>test</scope>
 		</dependency>
 		<!-- I test esistenti sono scritti in JUnit 4: serve l'API e il vintage engine per eseguirli su JUnit Platform -->
@@ -85,7 +88,7 @@
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-java</artifactId>
-			<version>4.27.0</version>
+			<version>4.51.0</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -232,6 +235,8 @@
 			<properties>
 				<jmh.version>1.37</jmh.version>
 				<jmh.core.version>1.37-extended</jmh.core.version>
+				<jmh.includes>com.example.pollai.benchmark.*</jmh.includes>
+				<jmh.result>target/jmh-result.json</jmh.result>
 			</properties>
 			<dependencies>
 				<dependency>
@@ -302,7 +307,11 @@
 								<argument>-classpath</argument>
 								<classpath/>
 								<argument>org.openjdk.jmh.Main</argument>
-								<argument>.*ProduzioneBenchmark.*</argument>
+								<argument>-rf</argument>
+								<argument>json</argument>
+								<argument>-rff</argument>
+								<argument>${jmh.result}</argument>
+								<argument>${jmh.includes}</argument>
 							</arguments>
 						</configuration>
 					</plugin>
