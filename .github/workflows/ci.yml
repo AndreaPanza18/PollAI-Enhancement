@@ -62,20 +62,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: java
-          queries: security-and-quality
-
-      - name: Build project
-        run: mvn -B -ntp clean compile
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
-        with:
-          category: "/language:java"
-
       - name: Check for open Dependabot alerts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -92,12 +78,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
 
+      - name: Set up Snyk CLI
+        uses: snyk/actions/setup@master
+      
       - name: Snyk Vulnerability Scan
-        uses: snyk/actions/maven@v1
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high
+        run: snyk test --severity-threshold=high
 
       - name: SonarQube Scan
         env:
@@ -107,6 +94,20 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.organization=andreapanza18 \
             -Dsonar.projectKey=AndreaPanza18_PollAI-Enhancement \
+      
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java
+          queries: security-and-quality
+
+      - name: Build project
+        run: mvn -B -ntp clean compile
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java"
 
   # Publish images only after CI succeeds on the trusted branch.
   build-docker:
