@@ -8,32 +8,33 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "privato")
+//@ nullable_by_default
 public class Utente implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private /*@ spec_public @*/ Long id;
 
     @Column(nullable = false, length = 20)
-    private String nome;
+    private /*@ spec_public @*/ String nome;
 
     @Column(nullable = false, length = 20)
-    private String cognome;
+    private /*@ spec_public @*/ String cognome;
 
     @Column(nullable = false, length = 20, name = "phone_number")
-    private String phone_number;
+    private /*@ spec_public @*/ String phone_number;
 
     @Column
-    private Boolean rasvsl;
+    private /*@ spec_public @*/ Boolean rasvsl;
 
     @Column(nullable = false, length = 64)
-    private String password;
+    private /*@ spec_public @*/ String password;
 
     @Column(unique = true, length = 45, name="p_iva")
-    private String pIVA;
+    private /*@ spec_public @*/ String pIVA;
 
     @Column(nullable = false, unique = true, length = 45)
-    private String email;
+    private /*@ spec_public @*/ String email;
 
     @OneToOne
     @JoinTable(
@@ -41,7 +42,7 @@ public class Utente implements Serializable {
             joinColumns = @JoinColumn(name = "utente_id"), // Foreign key for User
             inverseJoinColumns = @JoinColumn(name = "pollaio_id") // Foreign key for Pollaio
     )
-    private Pollaio pollaio;
+    private /*@ spec_public @*/ Pollaio pollaio;
 
     @OneToOne
     @JoinTable(
@@ -49,85 +50,183 @@ public class Utente implements Serializable {
             joinColumns = @JoinColumn(name = "utente_id"), // Foreign key for User
             inverseJoinColumns = @JoinColumn(name = "magazzino_id") // Foreign key for Magazzino
     )
-    private Magazzino magazzino;
+    private /*@ spec_public @*/ Magazzino magazzino;
 
+    // Lunghezze massime dichiarate dallo schema (@Column length)
+    //@ public invariant nome == null || nome.length() <= 20;
+    //@ public invariant cognome == null || cognome.length() <= 20;
+    //@ public invariant phone_number == null || phone_number.length() <= 20;
+    //@ public invariant email == null || email.length() <= 45;
+    //@ public invariant pIVA == null || pIVA.length() <= 45;
+    //@ public invariant password == null || password.length() <= 64;
+
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == id;
+      @*/
+    public /*@ pure @*/ Long getId() {
+        return id;
+    }
+
+    /*@ public normal_behavior
+      @   assignable this.id;
+      @   ensures this.id == id;
+      @*/
     public void setId(Long id) {
         this.id = id;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getNome() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == nome;
+      @*/
+    public /*@ pure @*/ String getNome() {
         return nome;
     }
 
+    /*@ public normal_behavior
+      @   requires nome != null && nome.length() <= 20;
+      @   assignable this.nome;
+      @   ensures this.nome == nome;
+      @*/
     public void setNome(String nome) {
         this.nome = nome;
     }
 
-    public String getCognome() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == cognome;
+      @*/
+    public /*@ pure @*/ String getCognome() {
         return cognome;
     }
 
+    /*@ public normal_behavior
+      @   requires cognome != null && cognome.length() <= 20;
+      @   assignable this.cognome;
+      @   ensures this.cognome == cognome;
+      @*/
     public void setCognome(String cognome) {
         this.cognome = cognome;
     }
 
-    public String getPhone_number() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == phone_number;
+      @*/
+    public /*@ pure @*/ String getPhone_number() {
         return phone_number;
     }
 
+    /*@ public normal_behavior
+      @   requires phone_number != null && phone_number.length() <= 20;
+      @   assignable this.phone_number;
+      @   ensures this.phone_number == phone_number;
+      @*/
     public void setPhone_number(String phone_number) {
         this.phone_number = phone_number;
     }
 
-    public Boolean getRasvsl() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == rasvsl;
+      @*/
+    public /*@ pure @*/ Boolean getRasvsl() {
         return rasvsl;
     }
 
+    /*@ public normal_behavior
+      @   assignable this.rasvsl;
+      @   ensures this.rasvsl == rasvsl;
+      @*/
     public void setRasvsl(Boolean rasvsl) {
         this.rasvsl = rasvsl;
     }
 
-    public String getPIVA() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == pIVA;
+      @*/
+    public /*@ pure @*/ String getPIVA() {
         return pIVA;
     }
 
+    /*@ public normal_behavior
+      @   requires pIVA == null || pIVA.length() <= 45;
+      @   assignable this.pIVA;
+      @   ensures this.pIVA == pIVA;
+      @*/
     public void setPIVA(String pIVA) {
         this.pIVA = pIVA;
     }
 
-    public String getEmail() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == email;
+      @*/
+    public /*@ pure @*/ String getEmail() {
         return email;
     }
 
+    /*@ public normal_behavior
+      @   requires email != null && email.length() <= 45;
+      @   assignable this.email;
+      @   ensures this.email == email;
+      @*/
     public void setEmail(String email) {
         this.email = email;
     }
 
-    public String getPassword() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == password;
+      @*/
+    public /*@ pure @*/ String getPassword() {
         return password;
     }
 
+    /*@ public normal_behavior
+      @   requires password != null && password.length() <= 64;
+      @   assignable this.password;
+      @   ensures this.password == password;
+      @*/
     public void setPassword(String password) {
         this.password = password;
     }
-    public Pollaio getPollaio(){
+
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == pollaio;
+      @*/
+    public /*@ pure @*/ Pollaio getPollaio() {
         return pollaio;
     }
-    public void setPollaio(Pollaio pollaio){
+
+    /*@ public normal_behavior
+      @   assignable this.pollaio;
+      @   ensures this.pollaio == pollaio;
+      @*/
+    public void setPollaio(Pollaio pollaio) {
         this.pollaio = pollaio;
     }
 
-    public Magazzino getMagazzino(){
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == magazzino;
+      @*/
+    public /*@ pure @*/ Magazzino getMagazzino() {
         return magazzino;
     }
-    public void setMagazzino(Magazzino m){
+
+    /*@ public normal_behavior
+      @   assignable this.magazzino;
+      @   ensures this.magazzino == m;
+      @*/
+    public void setMagazzino(Magazzino m) {
         this.magazzino = m;
     }
 
+    //@ skipesc
     @Override
     public String toString() {
         return "User{" +

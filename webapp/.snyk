@@ -1,0 +1,11 @@
+version: v1.25.0
+ignore:
+  SNYK-JAVA-ORGGLASSFISHJAXB-20883142:
+    - '*':
+        reason: "Nessun fix disponibile; JAXB usato internamente da Hibernate, nessun XML esterno non fidato"
+        expires: 2027-03-01T00:00:00.000Z
+  # Solo se non applichi l'override di Guava:
+  SNYK-JAVA-COMGOOGLEGUAVA-20825054:
+    - '*':
+        reason: "Dipendenza solo di test (Selenium), assente in produzione"
+        expires: 2027-03-01T00:00:00.000Z

@@ -11,104 +11,176 @@ import java.util.Optional;
 
 @Entity
 @Table(name = "pollaio")
+//@ nullable_by_default
 public class Pollaio implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private int quantity;
+    private /*@ spec_public @*/ Long id;
+    private /*@ spec_public @*/ int quantity;
+
+    // Lista inizializzata, con elementi non null; la non-nullità del campo è assunta nei metodi (//@ assume)
     @OneToMany(mappedBy = "pollaio", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Gallina> galline;
+    private /*@ spec_public @*/ List</*@ non_null @*/ Gallina> galline = new ArrayList<>();
 
     @OneToOne(mappedBy = "pollaio", cascade = CascadeType.ALL)
-    private Utente utente;
+    private /*@ spec_public @*/ Utente utente;
 
     @OneToOne(mappedBy = "pollaio", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private DatiProduzione produzione;
+    private /*@ spec_public @*/ DatiProduzione produzione;
+
+    // Il numero di galline non può essere negativo
+    //@ public invariant quantity >= 0;
 
     public Pollaio() {
     }
 
-    public Pollaio(int quantity, List<Gallina> galline, Utente utente) {
-        this.galline = galline != null ? galline : new ArrayList<>();
-        this.quantity = this.galline.size();
+    // Il parametro quantity viene ignorato: la quantità è sempre il numero di galline
+    /*@ public normal_behavior
+      @   ensures this.galline != null && this.quantity == this.galline.size()
+      @        && this.utente == utente;
+      @*/
+    public Pollaio(int quantity, /*@ nullable @*/ List</*@ non_null @*/ Gallina> galline, Utente utente) {
+        List</*@ non_null @*/ Gallina> lista = galline != null ? galline : new ArrayList<>();
+        //@ assume lista.size() >= 0;
+        this.galline = lista;
+        this.quantity = lista.size();
         this.utente = utente;
     }
 
-    public Long getId() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == id;
+      @*/
+    public /*@ pure @*/ Long getId() {
         return id;
     }
 
+    /*@ public normal_behavior
+      @   assignable this.id;
+      @   ensures this.id == id;
+      @*/
     public void setId(Long id) {
         this.id = id;
     }
 
-    public int getQuantity() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == quantity;
+      @*/
+    public /*@ pure @*/ int getQuantity() {
         return quantity;
     }
 
+    /*@ public normal_behavior
+      @   requires quantity >= 0;
+      @   assignable this.quantity;
+      @   ensures this.quantity == quantity;
+      @*/
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
 
-    public List<Gallina> getGalline() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == galline;
+      @*/
+    public /*@ pure @*/ List</*@ non_null @*/ Gallina> getGalline() {
+        //@ assume galline != null;
         return galline;
     }
 
-    public Optional<Gallina> getGallinaByid(long id){
+    /*@ public normal_behavior
+      @   ensures \result != null;
+      @*/
+    public /*@ pure @*/ Optional<Gallina> getGallinaByid(long id){
+        //@ assume galline != null;
         for (Gallina g : galline){
-            if (g.getId() == id){
-                Optional<Gallina> gallina = Optional.of(g);
-                return gallina;
-            }
+          //@ assume \invariant_for(g);
+          Long gid = g.getId();
+          if (gid != null && gid.longValue() == id){
+              return Optional.of(g);
+          }
         }
         return Optional.empty();
     }
 
-    public void setGalline(List<Gallina> galline) {
+    /*@ public normal_behavior
+      @   assignable this.galline;
+      @   ensures this.galline == galline;
+      @*/
+    public void setGalline(/*@ non_null @*/ List</*@ non_null @*/ Gallina> galline) {
         this.galline = galline;
     }
 
-    public void addGallina(Gallina gallina) {
-        if (galline == null) {
-            galline = new ArrayList<>();
-        }
+    /*@ public behavior
+      @   requires gallina != null;
+      @   assignable \everything;
+      @   ensures gallina.pollaio == this;
+      @   signals_only RuntimeException;
+      @ also
+      @ public exceptional_behavior
+      @   requires gallina == null;
+      @   assignable \nothing;
+      @   signals_only IllegalArgumentException;
+      @*/
+    public void addGallina(/*@ nullable @*/ Gallina gallina) {
         if (gallina != null) {
-            galline.add(gallina);
+            List</*@ non_null @*/ Gallina> lista = galline;
+            //@ assume lista != null;
+            lista.add(gallina);
             gallina.setPollaio(this);
-            quantity = galline.size();
+            quantity = lista.size();
         } else {
             throw new IllegalArgumentException("La gallina non può essere null");
         }
     }
 
-
-
-    public void removeGallina(Gallina gallina) {
-        if (galline != null && galline.contains(gallina)) {
-            galline.remove(gallina);
+    /*@ public behavior
+      @   assignable \everything;
+      @   signals_only RuntimeException;
+      @*/
+    public void removeGallina(/*@ nullable @*/ Gallina gallina) {
+        List</*@ non_null @*/ Gallina> lista = galline;
+        //@ assume lista != null;
+        if (gallina != null && lista.contains(gallina)) {
+            lista.remove(gallina);
             gallina.setPollaio(null);
-            quantity = galline.size();
+            quantity = lista.size();
         } else {
             System.out.println("Gallina non trovata nel pollaio");
         }
     }
 
-
-    public Utente getUtente() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == utente;
+      @*/
+    public /*@ pure @*/ Utente getUtente() {
         return utente;
     }
 
+    /*@ public normal_behavior
+      @   assignable this.utente;
+      @   ensures this.utente == utente;
+      @*/
     public void setUtente(Utente utente) {
         this.utente = utente;
     }
 
-    public DatiProduzione getProduzione() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == produzione;
+      @*/
+    public /*@ pure @*/ DatiProduzione getProduzione() {
         return produzione;
     }
 
+    /*@ public normal_behavior
+      @   assignable this.produzione;
+      @   ensures this.produzione == produzione;
+      @*/
     public void setProduzione(DatiProduzione produzione) {
         this.produzione = produzione;
     }
-
 
 }

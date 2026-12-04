@@ -1,0 +1,119 @@
+name: CI/CD Pipeline with Security Checks
+
+# Si attiva su push e pull_request verso il branch dependability
+on:
+  push:
+    branches: [ "dependability" ]
+  pull_request:
+    branches: [ "dependability" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    name: Build and Test
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # Java 21, verificare col team se aggiornare a 25
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build and verify with Maven
+        run: mvn -B -ntp clean verify
+
+      # Badge Codecov per il ReadMe, mostra un grafo di copertura
+      - name: Upload coverage to Codecov
+        if: success()
+        uses: codecov/codecov-action@v5
+        with:
+          files: ./webapp/target/site/jacoco/jacoco.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+  security:
+    runs-on: ubuntu-latest
+    name: Security Checks
+    needs: test
+
+    permissions:
+      contents: read
+      security-events: write
+      vulnerability-alerts: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Check for open Dependabot alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open" --jq 'length')
+          if [ "$ALERTS" -gt 0 ]; then
+            echo "Open Dependabot alerts found: $ALERTS"
+            exit 1
+          fi
+      
+      - name: GitGuardian Secret Scanning
+        uses: GitGuardian/ggshield-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
+      
+      - name: Set up Snyk CLI
+        uses: snyk/actions/setup@master
+
+      - name: Snyk Vulnerability Scan
+        working-directory: webapp
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --file=pom.xml --severity-threshold=high
+
+      - name: SonarQube Scan
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          mvn -B -ntp verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.organization=andreapanza18 \
+            -Dsonar.projectKey=AndreaPanza18_PollAI-Enhancement \
+      
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java
+          queries: security-and-quality
+
+      - name: Build project
+        run: mvn -B -ntp clean compile
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java"
+
+  # Publish images only after CI succeeds on the trusted branch.
+  build-docker:
+    needs: [test, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dependability'
+    uses: ./.github/workflows/docker-build.yml
+    secrets: inherit
