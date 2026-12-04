@@ -126,6 +126,11 @@
 				<artifactId>httpcore5-h2</artifactId>
 				<version>5.4.3</version>
 			</dependency>
+			<dependency>
+				<groupId>com.google.guava</groupId>
+				<artifactId>guava</artifactId>
+				<version>33.7.2-jre</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 

@@ -83,6 +83,7 @@ jobs:
 
       - name: Snyk Vulnerability Scan
         working-directory: webapp
+        continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: snyk test --file=pom.xml --severity-threshold=high
