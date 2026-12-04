@@ -78,12 +78,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
       
+      - name: Set up Snyk CLI
+        uses: snyk/actions/setup@master
+
       - name: Snyk Vulnerability Scan
-        uses: snyk/actions/maven-3-jdk-21@master
+        working-directory: webapp
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high --all-projects --exclude=UovaService -d
+        run: snyk test --file=pom.xml --severity-threshold=high
 
       - name: SonarQube Scan
         env:
