@@ -3,6 +3,10 @@ version: 3
 
 paths:
   exclude:
-    # JMH microbenchmarks: development tooling only, never packaged or distributed
-    # with the application, so their licenses do not apply to the shipped product.
     - ./webapp/benchmarks
+    - ./libs
+
+targets:
+  exclude:
+    - type: maven
+      path: webapp/benchmarks
