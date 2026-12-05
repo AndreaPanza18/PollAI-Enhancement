@@ -1,3 +1,5 @@
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FAndreaPanza18%2FPollAI-Enhancement.svg?type=shield&issueType=license)](https://app.fossa.com/projects/git%2Bgithub.com%2FAndreaPanza18%2FPollAI-Enhancement?ref=badge_shield&issueType=license)
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FAndreaPanza18%2FPollAI-Enhancement.svg?type=shield&issueType=security)](https://app.fossa.com/projects/git%2Bgithub.com%2FAndreaPanza18%2FPollAI-Enhancement?ref=badge_shield&issueType=security)
 [![codecov](https://codecov.io/gh/AndreaPanza18/PollAI-Enhancement/branch/dependability/graph/badge.svg)](https://codecov.io/gh/AndreaPanza18/PollAI-Enhancement)
 
 # PollAI-Enhancement
