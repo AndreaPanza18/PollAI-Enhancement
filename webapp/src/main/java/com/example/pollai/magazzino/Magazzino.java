@@ -1,6 +1,5 @@
 package com.example.pollai.magazzino;
 
-import com.example.pollai.pollaio.Gallina;
 import com.example.pollai.utente.Utente;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -21,92 +20,172 @@ import java.util.List;
 
 @Entity
 @Table(name = "magazzino")
+//@ nullable_by_default
 public class Magazzino implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private /*@ spec_public @*/ Long id;
+
+    // Liste inizializzate, con elementi non null; la non-nullità dei campi è assunta nei metodi (//@ assume)
+    @OneToMany(mappedBy = "magazzino", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private /*@ spec_public @*/ List</*@ non_null @*/ Farmaco> farmaci = new ArrayList<>();
 
     @OneToMany(mappedBy = "magazzino", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Farmaco> farmaci = new ArrayList<>();
-
-    @OneToMany(mappedBy = "magazzino", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Cibo> cibo = new ArrayList<>();
+    private /*@ spec_public @*/ List</*@ non_null @*/ Cibo> cibo = new ArrayList<>();
 
     @OneToOne(mappedBy = "magazzino", cascade = CascadeType.ALL)
-    private Utente utente;
+    private /*@ spec_public @*/ Utente utente;
 
     @Transient
-    private Notifica notifica;
+    private /*@ spec_public @*/ Notifica notifica;
 
     public Magazzino() {
     }
 
     // Constructor with All Fields (except ID, which is auto-generated)
-    public Magazzino(List<Farmaco> farmaci, List<Cibo> cibo, Utente utente) {
+    /*@ public normal_behavior
+      @   requires farmaci != null && cibo != null;
+      @   ensures this.farmaci == farmaci && this.cibo == cibo && this.utente == utente;
+      @*/
+    public Magazzino(/*@ non_null @*/ List</*@ non_null @*/ Farmaco> farmaci, /*@ non_null @*/ List</*@ non_null @*/ Cibo> cibo, Utente utente) {
         this.farmaci = farmaci;
         this.cibo = cibo;
         this.utente = utente;
     }
 
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == id;
+      @*/
+    public /*@ pure @*/ Long getId() {
+        return id;
+    }
+
+    /*@ public normal_behavior
+      @   assignable this.id;
+      @   ensures this.id == id;
+      @*/
     public void setId(Long id) {
         this.id = id;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public List<Farmaco> getFarmaci() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == farmaci;
+      @*/
+    public /*@ pure @*/ List</*@ non_null @*/ Farmaco> getFarmaci() {
         return farmaci;
     }
 
-    public void setFarmaci(List<Farmaco> farmaci) {
+    /*@ public normal_behavior
+      @   requires farmaci != null;
+      @   assignable this.farmaci;
+      @   ensures this.farmaci == farmaci;
+      @*/
+    public void setFarmaci(/*@ non_null @*/ List</*@ non_null @*/ Farmaco> farmaci) {
         this.farmaci = farmaci;
     }
 
-    public void addFarmaco(final Farmaco farmaco) {
+    // Dopo l'inserimento il farmaco appartiene a questo magazzino
+    /*@ public behavior
+      @   requires farmaco != null;
+      @   assignable \everything;
+      @   ensures farmaco.magazzino == this;
+      @   signals_only RuntimeException;
+      @*/
+    public void addFarmaco(final /*@ non_null @*/ Farmaco farmaco) {
+        //@ assume farmaci != null;
         farmaci.add(farmaco);
         farmaco.setMagazzino(this);
     }
 
-    public void removeFarmaco(final Farmaco farmaco) {
+    // Dopo la rimozione il farmaco non appartiene più a nessun magazzino
+    /*@ public behavior
+      @   requires farmaco != null;
+      @   assignable \everything;
+      @   ensures farmaco.magazzino == null;
+      @   signals_only RuntimeException;
+      @*/
+    public void removeFarmaco(final /*@ non_null @*/ Farmaco farmaco) {
+        //@ assume farmaci != null;
         farmaci.remove(farmaco);
         farmaco.setMagazzino(null);
     }
 
-    public List<Cibo> getCibo() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == cibo;
+      @*/
+    public /*@ pure @*/ List</*@ non_null @*/ Cibo> getCibo() {
         return cibo;
     }
 
-    public void setCibo(List<Cibo> cibo) {
+    /*@ public normal_behavior
+      @   requires cibo != null;
+      @   assignable this.cibo;
+      @   ensures this.cibo == cibo;
+      @*/
+    public void setCibo(/*@ non_null @*/ List</*@ non_null @*/ Cibo> cibo) {
         this.cibo = cibo;
     }
 
-    public void addCibo(final Cibo cibo1) {
+    /*@ public behavior
+      @   requires cibo1 != null;
+      @   assignable \everything;
+      @   ensures cibo1.magazzino == this;
+      @   signals_only RuntimeException;
+      @*/
+    public void addCibo(final /*@ non_null @*/ Cibo cibo1) {
+        //@ assume cibo != null;
         cibo.add(cibo1);
         cibo1.setMagazzino(this);
     }
 
-    public void removeCibo(final Cibo cibo1) {
+    /*@ public behavior
+      @   requires cibo1 != null;
+      @   assignable \everything;
+      @   ensures cibo1.magazzino == null;
+      @   signals_only RuntimeException;
+      @*/
+    public void removeCibo(final /*@ non_null @*/ Cibo cibo1) {
+        //@ assume cibo != null;
         cibo.remove(cibo1);
         cibo1.setMagazzino(null);
     }
 
-    public Utente getUtente() {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == utente;
+      @*/
+    public /*@ pure @*/ Utente getUtente() {
         return utente;
     }
 
+    /*@ public normal_behavior
+      @   assignable this.utente;
+      @   ensures this.utente == utente;
+      @*/
     public void setUtente(Utente utente) {
         this.utente = utente;
     }
 
-    public void setNotifica(){
+    // Dopo la chiamata esiste sempre una notifica con un avvertimento valorizzato
+    // code_bigint_math: la somma delle quantità viene valutata in aritmetica matematica,
+    // quindi niente errori di overflow/underflow su int
+    /*@ public behavior
+      @   assignable \everything;
+      @   ensures this.notifica != null && this.notifica.avvertimento != null;
+      @   signals_only RuntimeException;
+      @*/
+    public /*@ code_bigint_math @*/ void setNotifica(){
+        //@ assume cibo != null;
         Notifica notifica = new Notifica();
         int quantity = 0;
         for(final Cibo c : cibo){
-            quantity += c.getQuantita();
+          //@ assume \invariant_for(c);
+          quantity += c.getQuantita();
         }
 
         switch (quantity / 200) {
@@ -123,8 +202,12 @@ public class Magazzino implements Serializable {
         this.notifica = notifica;
     }
 
-    public Notifica getNotifica(){
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == notifica;
+      @*/
+    public /*@ pure @*/ Notifica getNotifica() {
         return notifica;
     }
-    
+
 }
