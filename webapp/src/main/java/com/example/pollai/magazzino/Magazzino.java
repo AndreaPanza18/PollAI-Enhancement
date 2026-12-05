@@ -1,8 +1,19 @@
 package com.example.pollai.magazzino;
 
 import com.example.pollai.utente.Utente;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Transient;
 
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +22,8 @@ import java.util.List;
 @Table(name = "magazzino")
 //@ nullable_by_default
 public class Magazzino implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private /*@ spec_public @*/ Long id;
@@ -82,7 +95,7 @@ public class Magazzino implements Serializable {
       @   ensures farmaco.magazzino == this;
       @   signals_only RuntimeException;
       @*/
-    public void addFarmaco(/*@ non_null @*/ Farmaco farmaco) {
+    public void addFarmaco(final /*@ non_null @*/ Farmaco farmaco) {
         //@ assume farmaci != null;
         farmaci.add(farmaco);
         farmaco.setMagazzino(this);
@@ -95,7 +108,7 @@ public class Magazzino implements Serializable {
       @   ensures farmaco.magazzino == null;
       @   signals_only RuntimeException;
       @*/
-    public void removeFarmaco(/*@ non_null @*/ Farmaco farmaco) {
+    public void removeFarmaco(final /*@ non_null @*/ Farmaco farmaco) {
         //@ assume farmaci != null;
         farmaci.remove(farmaco);
         farmaco.setMagazzino(null);
@@ -124,7 +137,7 @@ public class Magazzino implements Serializable {
       @   ensures cibo1.magazzino == this;
       @   signals_only RuntimeException;
       @*/
-    public void addCibo(/*@ non_null @*/ Cibo cibo1) {
+    public void addCibo(final /*@ non_null @*/ Cibo cibo1) {
         //@ assume cibo != null;
         cibo.add(cibo1);
         cibo1.setMagazzino(this);
@@ -136,7 +149,7 @@ public class Magazzino implements Serializable {
       @   ensures cibo1.magazzino == null;
       @   signals_only RuntimeException;
       @*/
-    public void removeCibo(/*@ non_null @*/ Cibo cibo1) {
+    public void removeCibo(final /*@ non_null @*/ Cibo cibo1) {
         //@ assume cibo != null;
         cibo.remove(cibo1);
         cibo1.setMagazzino(null);
@@ -170,16 +183,21 @@ public class Magazzino implements Serializable {
         //@ assume cibo != null;
         Notifica notifica = new Notifica();
         int quantity = 0;
-        for(Cibo c : cibo){
+        for(final Cibo c : cibo){
           //@ assume \invariant_for(c);
           quantity += c.getQuantita();
         }
-        if(quantity < 200){
-            notifica.setAvvertimento("We are running out of food supplies");
-        } else if(quantity < 400){
-            notifica.setAvvertimento("We will soon run out of food supplies");
-        } else{
-            notifica.setAvvertimento("Our food supplies are enough");
+
+        switch (quantity / 200) {
+            case 0: // quantity da 0 a 199
+                notifica.setAvvertimento("We are running out of food supplies");
+                break;
+            case 1: // quantity da 200 a 399
+                notifica.setAvvertimento("We will soon run out of food supplies");
+                break;
+            default: // quantity >= 400
+                notifica.setAvvertimento("Our food supplies are enough");
+                break;
         }
         this.notifica = notifica;
     }

@@ -2,8 +2,17 @@ package com.example.pollai.pollaio;
 
 import com.example.pollai.produzione.DatiProduzione;
 import com.example.pollai.utente.Utente;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.FetchType;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +22,8 @@ import java.util.Optional;
 @Table(name = "pollaio")
 //@ nullable_by_default
 public class Pollaio implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private /*@ spec_public @*/ Long id;
@@ -39,7 +50,7 @@ public class Pollaio implements Serializable {
       @   ensures this.galline != null && this.quantity == this.galline.size()
       @        && this.utente == utente;
       @*/
-    public Pollaio(int quantity, /*@ nullable @*/ List</*@ non_null @*/ Gallina> galline, Utente utente) {
+    public Pollaio(final int quantity, final /*@ nullable @*/ List</*@ non_null @*/ Gallina> galline, Utente utente) {
         List</*@ non_null @*/ Gallina> lista = galline != null ? galline : new ArrayList<>();
         //@ assume lista.size() >= 0;
         this.galline = lista;
@@ -92,11 +103,11 @@ public class Pollaio implements Serializable {
     /*@ public normal_behavior
       @   ensures \result != null;
       @*/
-    public /*@ pure @*/ Optional<Gallina> getGallinaByid(long id){
+    public /*@ pure @*/ Optional<Gallina> getGallinaByid(final long id){
         //@ assume galline != null;
-        for (Gallina g : galline){
+        for (final Gallina g : galline){
           //@ assume \invariant_for(g);
-          Long gid = g.getId();
+          final Long gid = g.getId();
           if (gid != null && gid.longValue() == id){
               return Optional.of(g);
           }
@@ -123,7 +134,7 @@ public class Pollaio implements Serializable {
       @   assignable \nothing;
       @   signals_only IllegalArgumentException;
       @*/
-    public void addGallina(/*@ nullable @*/ Gallina gallina) {
+    public void addGallina(final /*@ nullable @*/ Gallina gallina) {
         if (gallina != null) {
             List</*@ non_null @*/ Gallina> lista = galline;
             //@ assume lista != null;
@@ -139,7 +150,7 @@ public class Pollaio implements Serializable {
       @   assignable \everything;
       @   signals_only RuntimeException;
       @*/
-    public void removeGallina(/*@ nullable @*/ Gallina gallina) {
+    public void removeGallina(final /*@ nullable @*/ Gallina gallina) {
         List</*@ non_null @*/ Gallina> lista = galline;
         //@ assume lista != null;
         if (gallina != null && lista.contains(gallina)) {

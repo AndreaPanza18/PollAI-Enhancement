@@ -29,9 +29,9 @@ public class UtenteService {
     @          && verifyPassword(password, \result.password);
     @     signals_only RuntimeException;
     @*/
-    public Utente saveUtente(Utente utente, String password) {
+    public Utente saveUtente(final Utente utente, final String password) {
         // Hash della password prima di salvarla
-        String hashedPassword = hashPassword(password);
+        final String hashedPassword = hashPassword(password);
         // Imposta la password criptata sull'utente
         utente.setPassword(hashedPassword);
         // Salva l'utente nel repository e restituisce l'utente salvato
@@ -63,7 +63,7 @@ public class UtenteService {
       @     ensures \result != null;
       @     signals_only RuntimeException;
       @*/
-    public Optional<Utente> getUtenteById(Long id) {
+    public Optional<Utente> getUtenteById(final Long id) {
         // Restituisce un utente opzionale trovato tramite ID
         Optional<Utente> utente = utenteDAO.findById(id);
         //@ assume utente != null;
@@ -76,7 +76,7 @@ public class UtenteService {
       @     assignable \everything;
       @     signals_only RuntimeException;
       @*/
-    public void deleteUtente(Long id) {
+    public void deleteUtente(final Long id) {
         // Elimina l'utente con il dato ID
         utenteDAO.deleteById(id);
     }
@@ -90,13 +90,13 @@ public class UtenteService {
       @          && verifyPassword(password, \result.get().password));
       @     signals_only RuntimeException;
       @*/
-    public Optional<Utente> autenticazione(String email, String password) {
+    public Optional<Utente> autenticazione(final String email, final String password) {
         // Cerca un utente tramite email
-        Optional<Utente> userCheck = utenteDAO.findByEmail(email);
+        final Optional<Utente> userCheck = utenteDAO.findByEmail(email);
         //@ assume userCheck != null;
         if(userCheck.isPresent()){
             log.info("L'email è stata trovata");
-            Utente user = userCheck.get();
+            final Utente user = userCheck.get();
             //@ assume user != null && user.password != null && \invariant_for(user);
             // Verifica se la password corrisponde
             if(!verifyPassword(password, user.getPassword())){
@@ -117,7 +117,7 @@ public class UtenteService {
       @     ensures \result != null && \result.length() == 60;
       @     signals_only RuntimeException;
       @*/
-    public /*@ skipesc @*/ static String hashPassword(String plainPassword) {
+    public /*@ skipesc @*/ static String hashPassword(final String plainPassword) {
         // Restituisce la password criptata usando BCrypt
         return BCrypt.hashpw(plainPassword, BCrypt.gensalt(12));
     }
@@ -128,7 +128,7 @@ public class UtenteService {
       @     ensures \result == true || \result == false;
       @     signals_only RuntimeException;
       @*/
-    public /*@ pure skipesc @*/ static boolean verifyPassword(String plainPassword, String hashedPassword) {
+    public /*@ pure skipesc @*/ static boolean verifyPassword(final String plainPassword, final String hashedPassword) {
         // Confronta la password in chiaro con quella criptata
         return BCrypt.checkpw(plainPassword, hashedPassword);
     }

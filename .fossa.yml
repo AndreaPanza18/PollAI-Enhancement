@@ -1,0 +1,8 @@
+# FOSSA CLI configuration — https://github.com/fossas/fossa-cli/blob/master/docs/references/files/fossa-yml.md
+version: 3
+
+paths:
+  exclude:
+    # JMH microbenchmarks: development tooling only, never packaged or distributed
+    # with the application, so their licenses do not apply to the shipped product.
+    - ./webapp/benchmarks

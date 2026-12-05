@@ -11,19 +11,19 @@ public class ProduzioneService {
     @Autowired
     private ProduzioneDAO produzioneDAO;
 
-    public DatiProduzione createProduzione(Pollaio pollaio){
-        DatiProduzione produzione = new DatiProduzione();
+    public DatiProduzione createProduzione(final Pollaio pollaio){
+        final DatiProduzione produzione = new DatiProduzione();
         produzione.setPollaio(pollaio);
         pollaio.setProduzione(produzione);
         return produzioneDAO.save(produzione);
     }
 
-    public DatiProduzione aggiornaUovaGiorno(int uova, DatiProduzione produzione, LocalDate date){
+    public DatiProduzione aggiornaUovaGiorno(final int uova, final DatiProduzione produzione, final LocalDate date){
         produzione.aggiungiUova(date, uova);
         return produzioneDAO.save(produzione);
     }
 
-    public int getProduzionePeriodo(LocalDate date, DatiProduzione produzione){
+    public int getProduzionePeriodo(final LocalDate date, final DatiProduzione produzione){
         return produzioneDAO.sumUovaAfterDate(produzione.getId(), date);
     }
 

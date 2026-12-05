@@ -1,7 +1,17 @@
 package com.example.pollai.produzione;
 
 import com.example.pollai.pollaio.Pollaio;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Column;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -82,7 +92,7 @@ public class DatiProduzione {
       @   ensures uovaPerGiorno.get(date) == num;
       @   signals_only RuntimeException;
       @*/
-    public void aggiungiUova(/*@ non_null @*/ LocalDate date, /*@ non_null @*/ Integer num){
+    public void aggiungiUova(/*@ non_null @*/ final LocalDate date, final /*@ non_null @*/ Integer num){
         uovaPerGiorno.put(date, num);
     }
 
@@ -91,8 +101,8 @@ public class DatiProduzione {
       @   requires date != null;
       @   ensures \result != null;
       @*/
-    public /*@ pure @*/ Integer cercaPerGiorno(LocalDate date){
-        Integer uova = uovaPerGiorno.get(date);  // Get the value, it may be null
+    public /*@ pure @*/ Integer cercaPerGiorno(final LocalDate date){
+        final Integer uova = uovaPerGiorno.get(date);  // Get the value, it may be null
         if (uova == null) {
             return -1;  // Return -1 if the date is not found
         } else {
