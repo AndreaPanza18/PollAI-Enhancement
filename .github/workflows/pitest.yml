@@ -23,7 +23,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      # Stesso comando usato in locale (scripts/Lab4.ps1)
       - name: Run Pitest
         run: mvn -B -ntp -f webapp/pom.xml -Ppitest test-compile pitest:mutationCoverage
 
