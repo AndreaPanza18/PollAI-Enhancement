@@ -53,8 +53,8 @@ services:
 
   webapp:
     build:
-      context: ./webapp
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./webapp/Dockerfile
     depends_on:
       eureka:
         condition: service_healthy
