@@ -51,18 +51,6 @@ The project maintainers assume responsibility for this risk acceptance. This ass
 
 ---
 
-## General remarks
-
-The decisions documented above are specific to the identified components, versions, and project context.
-
-They do not represent blanket approval of the affected licenses or a modification of the organization's license policy.
-
-If a dependency is upgraded, its licensing metadata changes, or the distribution artifacts change, the corresponding assessment should be reviewed again.
-
-The project maintainers remain responsible for ensuring that applicable third-party license obligations are respected.
-
----
-
 ## NumPy
 
 - **Component:** NumPy
@@ -211,3 +199,15 @@ The JUnit Vintage version discrepancy remains documented and should be rechecked
 - No comprehensive legal review of the upstream license texts has been performed.
 - The packaging verification applies only to the inspected WAR artifact.
 - A future change that introduces these dependencies into a production artifact requires a new distribution and license assessment.
+
+---
+
+## General remarks
+
+The decisions documented above are specific to the identified components, versions, and project context.
+
+They do not represent blanket approval of the affected licenses or a modification of the organization's license policy.
+
+If a dependency is upgraded, its licensing metadata changes, or the distribution artifacts change, the corresponding assessment should be reviewed again.
+
+The project maintainers remain responsible for ensuring that applicable third-party license obligations are respected.
