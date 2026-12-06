@@ -124,3 +124,90 @@ The decision to ignore the FOSSA issue is based on the scope of the identified m
 The project maintainers are responsible for reassessing this decision if the dependency version, distribution method, or contents of the deployed artifacts change.
 
 This assessment is a technical license review and does not constitute a legal determination.
+
+---
+
+## JMH and JUnit – Test and Benchmark Dependencies
+
+### Components involved
+
+FOSSA reports licensing issues for the following components:
+
+| Component | Version reported by FOSSA | License detected |
+|---|---:|---|
+| JMH Core | 1.37 | GPL-2.0 WITH Oracle OpenJDK Classpath Exception 2.0; GPL-2.0-only; GPL-2.0-with-classpath-exception |
+| JMH Generator Annotation Processor | 1.37 | GPL-2.0 WITH Oracle OpenJDK Classpath Exception 2.0; GPL-2.0-only; GPL-2.0-with-classpath-exception |
+| JUnit | 4.13.2 | EPL-1.0 |
+| JUnit Vintage Engine | 6.2.0-M1 | EPL-2.0 |
+
+### Dependency scope and usage verification
+
+The Maven configuration and dependency trees were inspected to establish how these components are used.
+
+**JUnit 4 and JUnit Vintage Engine**
+
+Both dependencies are declared in `webapp/pom.xml` with Maven `test` scope.
+
+The dependency tree confirms:
+
+- `junit:junit:4.13.2` is a test dependency.
+- `org.junit.vintage:junit-vintage-engine:6.0.3` is a test dependency.
+
+The effective POM also confirms version `6.0.3` for JUnit Vintage Engine.
+
+**Version discrepancy:** FOSSA reports JUnit Vintage Engine `6.2.0-M1`, whereas the local Maven effective POM and dependency tree resolve `6.0.3`. The reported version could not be reconciled with the checked-out Maven configuration. This discrepancy is recorded rather than assuming that the two versions are equivalent.
+
+**JMH Core and Generator Annotation Processor**
+
+JMH is used for performance benchmarking, not as part of the application's runtime functionality.
+
+The `amber` profile in `webapp/pom.xml` declares JMH Core with `test` scope and configures the annotation processor for benchmark generation.
+
+The separate `webapp/benchmarks` module declares:
+
+- JMH Core 1.37 with `compile` scope.
+- JMH Generator Annotation Processor 1.37 with `provided` scope.
+
+This module is explicitly excluded in `.fossa.yml` through both the path exclusion and the Maven target exclusion.
+
+### Distribution verification
+
+The locally generated artifact `webapp/target/WebApp-1.0.0.war` was inspected using:
+
+`jar tf .\webapp\target\WebApp-1.0.0.war`
+
+No JMH or JUnit JARs were found under `WEB-INF/lib`.
+
+This confirms that the inspected WAR does not package these dependencies as application libraries.
+
+The verification concerns the specific local WAR examined; it does not constitute a guarantee about every possible build profile or distribution artifact.
+
+### FOSSA findings and interpretation
+
+The detected licenses are associated with the respective upstream projects and are not being classified as false positives.
+
+The relevant distinction is the role of these dependencies in this repository:
+
+- JUnit is used for automated testing.
+- JUnit Vintage provides compatibility for running JUnit 3/4 tests on the JUnit Platform.
+- JMH is used for performance benchmarking.
+- The inspected production WAR does not contain these libraries.
+
+The FOSSA findings therefore concern development, testing, and benchmarking dependencies rather than libraries packaged in the inspected production WAR.
+
+### Decision
+
+The licensing findings are accepted as known development/test/benchmark dependency findings.
+
+The decision is to use FOSSA's **Ignore** action for the relevant issues, scoped to the `PollAI-Enhancement` project and the specific package versions reported.
+
+This is a risk-management decision to prevent development-only dependencies from being treated as production-distribution findings. It does not modify the dependencies, change their licenses, or establish that their licenses are generally irrelevant in every distribution scenario.
+
+The JUnit Vintage version discrepancy remains documented and should be rechecked if the dependency configuration or FOSSA analysis changes.
+
+### Limitations
+
+- No claim is made that the detected licenses are incorrect.
+- No comprehensive legal review of the upstream license texts has been performed.
+- The packaging verification applies only to the inspected WAR artifact.
+- A future change that introduces these dependencies into a production artifact requires a new distribution and license assessment.
