@@ -32,6 +32,8 @@ Each generated method has been annotated with the same configurations defined be
 
 - TODO: riportare i risultati del benchmark dei tre metodi generati in automatico
 
+**N.B:** JU2JMH replicates the class visibility of the original test cases, requiring to manually set each benchmark `public` to execute the tests.
+
 ## AMBER configuration
 
 We created a dedicated profile for JMH test execution, it can be activated with the lifecycle command `mvn -Pamber test-compile exec:exec`.

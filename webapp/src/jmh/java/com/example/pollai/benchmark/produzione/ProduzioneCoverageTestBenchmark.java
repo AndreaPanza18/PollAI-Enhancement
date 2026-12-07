@@ -25,6 +25,8 @@ public class ProduzioneCoverageTestBenchmark {
     @InjectMocks
     private ProduzioneService produzioneService;
 
+    private int numeroElementi = 10;
+
     @Test
     public void predictionStoresAndReturnsTheValue() {
         Prediction prediction = new Prediction();
@@ -65,11 +67,13 @@ public class ProduzioneCoverageTestBenchmark {
         DatiProduzione production = new DatiProduzione();
         production.setId(4L);
         LocalDate date = LocalDate.of(2025, 2, 1);
+        // Stessa logica del benchmark manuale: totale = numeroElementi * 10
+        int totale = numeroElementi * 10;
         when(produzioneDAO.save(production)).thenReturn(production);
-        when(produzioneDAO.sumUovaAfterDate(4L, date)).thenReturn(10);
+        when(produzioneDAO.sumUovaAfterDate(4L, date)).thenReturn(totale);
         assertSame(production, produzioneService.aggiornaUovaGiorno(6, production, date));
         assertEquals(6, production.cercaPerGiorno(date));
-        assertEquals(10, produzioneService.getProduzionePeriodo(date, production));
+        assertEquals(totale, produzioneService.getProduzionePeriodo(date, production));
         verify(produzioneDAO).sumUovaAfterDate(4L, date);
     }
 
@@ -80,6 +84,9 @@ public class ProduzioneCoverageTestBenchmark {
     @org.openjdk.jmh.annotations.DynamicHalt(model = "oscnn")
     @org.openjdk.jmh.annotations.State(org.openjdk.jmh.annotations.Scope.Thread)
     public static class _Benchmark extends se.chalmers.ju2jmh.api.JU2JmhBenchmark {
+
+        @org.openjdk.jmh.annotations.Param({"10", "100", "1000", "10000"})
+        private int numeroElementi;
 
         @org.openjdk.jmh.annotations.Benchmark
         public void benchmark_predictionStoresAndReturnsTheValue() throws java.lang.Throwable {
@@ -110,6 +117,7 @@ public class ProduzioneCoverageTestBenchmark {
         @java.lang.Override
         public void createImplementation() throws java.lang.Throwable {
             this.implementation = new ProduzioneCoverageTestBenchmark();
+            this.implementation.numeroElementi = this.numeroElementi;
             org.mockito.MockitoAnnotations.openMocks(this.implementation);
         }
 
