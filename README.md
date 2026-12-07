@@ -223,3 +223,7 @@ docker compose up --build
 ## License
 
 This project is distributed under the [MIT License](LICENSE).
+
+
+For further details about third-party dependencies, license compatibility assessments, technical verifications, and accepted licensing decisions, please refer to the following document:
+[**Third-Party License Decisions**](THIRD-PARTY-NOTICES.md)
