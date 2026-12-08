@@ -3,13 +3,15 @@
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FAndreaPanza18%2FPollAI-Enhancement.svg?type=shield&issueType=security)](https://app.fossa.com/projects/git%2Bgithub.com%2FAndreaPanza18%2FPollAI-Enhancement?ref=badge_shield&issueType=security)
 [![Code Coverage](https://codecov.io/gh/AndreaPanza18/PollAI-Enhancement/branch/main/graph/badge.svg)](https://codecov.io/gh/AndreaPanza18/PollAI-Enhancement)
 
-# PollAI-Enhancement
+# 🐔 PollAI-Enhancement 🐔
 
 PollAI-Enhancement is a software engineering project focused on improving the quality, dependability, maintainability, and sustainability of PollAI, a web-based application designed to support poultry businesses.
 
+[**PollAI**](https://github.com/Peppe-elefante/PollAI) and [**PollAI-FIA**](https://github.com/Peppe-elefante/PollAI-FIA) are the original repository of the project that was made for the lectures "Ingegneria del Software" and "Fondamenti di Intelligenza Artificiale" at the University of Salerno.   
+
 The platform provides tools for managing poultry farms, monitoring production, managing inventory, and forecasting egg production through an Artificial Intelligence module.
 
-The project brings together software engineering practices and advanced development techniques to improve the overall architecture and lifecycle of the original application.
+The project brings together software engineering practices and advanced development techniques to improve the overall architecture and lifecycle of the original application as request from the lectures of "Ingegneria del Software: Tecniche Avanzate", "Sustainable Software Engineering" and "Software Dependability" at the University of Salerno.
 
 **Project Documentation:** [Google Drive – Project Documentation](https://drive.google.com/drive/folders/1Er5DO_YvrZctdJgfs0FnJ5a0eEIMODHU?usp=sharingK)
 
@@ -17,7 +19,49 @@ The project brings together software engineering practices and advanced developm
 
 ---
 
-## Dependability
+## 💾 Ingegneria del Software: Tecniche Avanzate
+
+**TO DO**
+
+---
+
+## 🍃 Sustainable Software Engineering
+
+Sustainability was addressed across four key dimensions: environmental, energy, social, and economic sustainability. The activities carried out were aligned with the following United Nations Sustainable Development Goals (SDGs):
+
+- **SDG 2 – Zero Hunger:** Supporting more sustainable agricultural practices through AI-powered solutions.
+- **SDG 7 – Affordable and Clean Energy:** Promoting energy-efficient software through performance evaluation and optimization.
+- **SDG 8 – Decent Work and Economic Growth:** Supporting a healthy and sustainable development community.
+- **SDG 13 – Climate Action:** Assessing and reducing the environmental impact and carbon footprint of the system.
+- **SDG 15 – Life on Land:** Contributing to the protection of biodiversity through more sustainable agricultural practices.
+
+
+### 🥇 Sustainability Goals
+
+The project addressed the following goals:
+
+#### 🌳 G1 – Environmental Sustainability
+
+We assessed the system's carbon footprint to identify its environmental impact and the components with the greatest contribution to emissions. This analysis provided a basis for identifying potential optimization opportunities and reducing the system's overall environmental footprint.
+
+#### 🪫 G2 – Energy Efficiency
+
+We identified performance-critical components and subjected them to targeted performance evaluations. Benchmarking and load testing were used to assess system efficiency and identify potential performance bottlenecks.
+
+#### 🫂 G3 – Social Sustainability
+
+We analyzed the health of the development community by investigating potential community smells. This assessment aimed to identify organizational and collaboration issues that could negatively affect the long-term sustainability of software development.
+
+#### 💸 G4 – Economic Sustainability and Software Licensing
+
+We reviewed the project's third-party dependencies and their licensing requirements, assessing their compatibility and compliance. We also introduced an explicit project license to establish clear terms for software distribution and reuse.
+
+For further details about the methodologies, tools, analyses, and results, please refer to the [**Technical Report**]().
+
+
+---
+
+## ⛓️‍💥 Software Dependability
 
 This section documents the activities carried out to improve the dependability and overall software quality of PollAI.
 
@@ -98,25 +142,12 @@ The activities include:
 
 ---
 
-## Sustainability
 
-This section documents the activities carried out to improve the sustainability of the software project, with particular attention to responsible dependency management and open-source license compliance.
-
-The activities include:
-
-
-<!-- ---
-
-## ISTA
-
--->
-
+# 🚀 Installation and Execution 
 
 ---
 
-## Installation and Execution with Docker
-
-### Prerequisites
+## ✨ Requirements
 
 Before running the application, ensure that the following components are installed:
 
@@ -124,16 +155,20 @@ Before running the application, ensure that the following components are install
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - Access to a MySQL database instance.
 
-### 1. Clone the repository
+---
+
+## 📅 Clone Project
 
 ```bash
 git clone https://github.com/AndreaPanza18/PollAI-Enhancement.git
 cd PollAI-Enhancement
 ```
 
-### 2. Configure environment variables
+---
 
-Create the `secrets.env` file from the provided example.
+## 📃 Create an .env file
+
+Go to the root of the project and create a `secrets.env` file from the provided example.
 
 **Windows (PowerShell):**
 
@@ -166,7 +201,9 @@ Replace the placeholder values with the connection details of your MySQL instanc
 
 Do not commit `secrets.env` or expose database credentials in the repository.
 
-### 3. Build and start the application
+---
+
+## 🐳 Open Docker Desktop
 
 From the repository root, execute:
 
@@ -184,7 +221,9 @@ Docker Compose will automatically build and start the three application services
 
 The services communicate through the Docker Compose internal network.
 
-### 4. Verify the services
+---
+
+## 👁️‍🗨️ Verify the services
 
 Check the status of the containers:
 
@@ -204,7 +243,9 @@ The application endpoints are:
 - **Eureka Dashboard:** http://localhost:8761
 - **UovaService Health Check:** http://localhost:8050/health
 
-### 5. Stop the application
+---
+
+## 🛑 Stop the application
 
 To stop and remove the containers and the associated Compose network, execute:
 
@@ -220,7 +261,7 @@ docker compose up --build
 
 ---
 
-## License
+## 📃 License
 
 This project is distributed under the [MIT License](LICENSE).
 
