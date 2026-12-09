@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our solutions</title>
-    <link rel="stylesheet" href="/CSS/homepage.css">
-    <link rel="stylesheet" href="/CSS/nav-bar.css">
-    <link rel="stylesheet" href="/CSS/footer.css">
-    <link rel="stylesheet" href="/CSS/our-solutions.css">
+    <link rel="stylesheet" th:href="@{/CSS/homepage.css}">
+    <link rel="stylesheet" th:href="@{/CSS/nav-bar.css}">
+    <link rel="stylesheet" th:href="@{/CSS/footer.css}">
+    <link rel="stylesheet" th:href="@{/CSS/our-solutions.css}">
 </head>
 <body>
 
@@ -34,7 +34,7 @@
             <!-- Salute delle Galline -->
             <div class="card">
                 <div class="card__content">
-                    <img src="/Images/salute-galline.jpg" alt="Salute delle Galline" class="card__image">
+                    <img th:src="@{/Images/salute-galline.jpg}" alt="Salute delle Galline" class="card__image">
                     <div class="card__text">
                     <h3 class="card__title">Chicken Health</h3>
                     <p class="card__description">Examine and improve the health of your chickens.</p>
@@ -45,7 +45,7 @@
             <!-- Nutrizione -->
             <div class="card">
                 <div class="card__content">
-                    <img src="/Images/nutrizione.jpg" alt="Nutrizione" class="card__image">
+                    <img th:src="@{/Images/nutrizione.jpg}" alt="Nutrizione" class="card__image">
                     <div class="card__text">
                     <h3 class="card__title">Nutrition</h3>
                     <p class="card__description">Optimize nutrition to improve performance.</p>
@@ -56,7 +56,7 @@
             <!-- Produzione di Uova -->
             <div class="card">
                 <div class="card__content">
-                    <img src="/Images/produzione-uova.jpg" alt="Produzione di Uova" class="card__image">
+                    <img th:src="@{/Images/produzione-uova.jpg}" alt="Produzione di Uova" class="card__image">
                     <div class="card__text">
                     <h3 class="card__title">Egg Production</h3>
                     <p class="card__description">Maximize egg production.</p>
@@ -67,7 +67,7 @@
             <!-- Vendita delle Uova -->
             <div class="card">
                 <div class="card__content">
-                    <img src="/Images/vendita-uova.jpg" alt="Vendita delle Uova" class="card__image">
+                    <img th:src="@{/Images/vendita-uova.jpg}" alt="Vendita delle Uova" class="card__image">
                     <div class="card__text">
                     <h3 class="card__title">Sale of Eggs</h3>
                     <p class="card__description">Predict egg sales with advanced analytics.</p>
