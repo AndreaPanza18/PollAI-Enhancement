@@ -4,3 +4,8 @@ secret:
   ignored_paths:
     # Benchmark JMH/JU2JMH (nessun segreto reale, solo codice di test)
     - "webapp/src/jmh/**"
+    - "webapp/src/test/**"
+
+  ignored_matches:
+    - name: Test password in Utente fixtures
+      match: c8415267590c05a02f194f3056ab32739cf4ca1cb67902dbbbb72c6281075216
