@@ -271,6 +271,83 @@
 		</profile>
 
 		<!-- ============================================================
+			 JMH standard (senza AMBER)
+			 Uso: mvn -Pjmh test-compile exec:exec
+			 Non attivare insieme a -Pamber.
+			 ============================================================ -->
+		<profile>
+			<id>jmh</id>
+			<properties>
+				<jmh.version>1.37</jmh.version>
+				<jmh.includes>com.example.pollai.benchmark.*</jmh.includes>
+				<jmh.result>target/jmh-result.json</jmh.result>
+			</properties>
+			<dependencies>
+				<dependency>
+					<groupId>org.openjdk.jmh</groupId>
+					<artifactId>jmh-core</artifactId>
+					<version>${jmh.version}</version>
+					<scope>test</scope>
+				</dependency>
+			</dependencies>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-compiler-plugin</artifactId>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.openjdk.jmh</groupId>
+									<artifactId>jmh-generator-annprocess</artifactId>
+									<version>${jmh.version}</version>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>build-helper-maven-plugin</artifactId>
+						<version>3.6.1</version>
+						<executions>
+							<execution>
+								<id>add-jmh-source</id>
+								<phase>generate-test-sources</phase>
+								<goals>
+									<goal>add-test-source</goal>
+								</goals>
+								<configuration>
+									<sources>
+										<source>src/jmh/java</source>
+									</sources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<version>3.5.0</version>
+						<configuration>
+							<executable>java</executable>
+							<classpathScope>test</classpathScope>
+							<arguments>
+								<argument>-classpath</argument>
+								<classpath/>
+								<argument>org.openjdk.jmh.Main</argument>
+								<argument>-rf</argument>
+								<argument>json</argument>
+								<argument>-rff</argument>
+								<argument>${jmh.result}</argument>
+								<argument>${jmh.includes}</argument>
+							</arguments>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
+		<!-- ============================================================
 			 AMBER (microbenchmark JMH con jmh-core esteso)
 			 Uso: mvn -Pamber test-compile exec:exec
 			 Jar eseguibile: mvn -Pamber package  ->  target/benchmarks.jar

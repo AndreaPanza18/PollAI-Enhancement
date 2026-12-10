@@ -1,0 +1,6 @@
+version: 2
+
+secret:
+  ignored_paths:
+    # Benchmark JMH/JU2JMH (nessun segreto reale, solo codice di test)
+    - "webapp/src/jmh/**"
