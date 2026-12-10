@@ -45,6 +45,7 @@ body {
 
 .navbar .logo img {
     height: 55px;
+    width: auto;
     cursor: pointer;
     border-radius: 10px;
 }
