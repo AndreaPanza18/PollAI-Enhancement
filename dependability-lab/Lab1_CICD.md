@@ -10,7 +10,7 @@ We defined the following pipelines for the project:
 
 ## Pipeline 1: Test execution
 
-The [`ci.yml`](../.github/workflows/ci.yml) workflow is called upon any `push` and `pull request` action on the `dependability` branch.
+The [`ci.yml`](../.github/workflows/ci.yml) workflow is called upon any `push` and `pull request` action on the `main` branch.
 
 It is composed of three jobs, each invoked after the prior was successful:
 1. `test` - verifies the maven lifecycle and Jacoco coverage criteria:
@@ -33,7 +33,7 @@ A fail in the pipeline stops all following steps, but a fail in Codecov loading 
 
 ## Pipeline 2: Automatic release
 
-The [`release.yml`](../.github/workflows/release.yml) workflow is called upon any `push` action on the `dependability` branch.
+The [`release.yml`](../.github/workflows/release.yml) workflow is called upon any `push` action on the `main` branch.
 
 It is composed of the following steps:
 - checkout of the repository;
@@ -65,7 +65,7 @@ If CI fails, the Docker build job is skipped. The images are published to Docker
 
 ## Pipeline 4: CodeQL analysis
 
-The [`codeql.yml`](../.github/workflows/codeql.yml) workflow is called upon any `push` and `pull request` action on the `dependability` branch.
+The [`codeql.yml`](../.github/workflows/codeql.yml) workflow is called upon any `push` and `pull request` action on the `main` branch.
 
 It is composed of a job that runs parallel checks for all the languages in the project.
 Each run is composed of the following steps:

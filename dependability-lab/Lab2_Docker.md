@@ -22,24 +22,32 @@ The [Webapp Dockerfile](../webapp/Dockerfile) uses a multi-stage build:
 7. Download the Tomcat 10.1 image with Java 21 from Docker Hub;
 8. Remove Tomcat's default web application;
 9. Copy the WAR file from the first stage into the Tomcat image as `ROOT.war`;
+10. Copy `THIRD_PARTY_NOTICES.md` and the source code of the MySQL Connector for Licensing;
 10. Document the exposed port;
 11. Set the entry command to start Tomcat.
 
 ```Dockerfile
 FROM maven:3.9-eclipse-temurin-21 AS build
+
 WORKDIR /app
 
-COPY pom.xml .
+COPY webapp/pom.xml .
 RUN mvn -B dependency:go-offline
 
-COPY src ./src
+COPY webapp/src ./src
 RUN mvn -B clean package -DskipTests
 
 FROM tomcat:10.1-jre21-temurin
+
 RUN rm -rf /usr/local/tomcat/webapps/*
+
 COPY --from=build /app/target/WebApp-1.0.0.war /usr/local/tomcat/webapps/ROOT.war
 
+COPY THIRD-PARTY-NOTICES.md /usr/local/tomcat/THIRD-PARTY-NOTICES.md
+COPY third-party-sources/mysql-connector-j-26.10.0.zip /usr/local/tomcat/mysql-connector-j-26.10.0-source.zip
+
 EXPOSE 8080
+
 CMD ["catalina.sh", "run"]
 ```
 
