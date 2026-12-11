@@ -1,6 +1,8 @@
 package com.example.pollai.utente;
 
 import com.example.pollai.pollaio.Pollaio;
+import com.example.pollai.common.dto.RegisterRequest;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.LoggerFactory;
@@ -51,9 +53,9 @@ public class UtenteController {
 
     //Prende i dati dell'utente e lo fa registrare
     @PostMapping("/register")
-    public String register(@ModelAttribute("user") final Utente user, @RequestParam final String password, final HttpSession session){
-        log.info("here " + user.getNome());
-        final Utente savedUser = utenteService.saveUtente(user, password);
+    public String register(@ModelAttribute("user") final RegisterRequest user, @RequestParam final String password, final HttpSession session){
+        log.info("here " + user.nome());
+        final Utente savedUser = register(user, password);
         session.setAttribute("user", savedUser);
         return CONFIGURA_POLLAIO;
     }
@@ -97,5 +99,18 @@ public class UtenteController {
             session.invalidate();
         }
         return "login";
+    }
+
+    private Utente register(RegisterRequest request , String password) {
+        Utente utente = new Utente();
+        utente.setNome(request.nome());
+        utente.setCognome(request.cognome());
+        utente.setPhone_number(request.phone_number());
+        utente.setRasvsl(request.rasvsl());
+        utente.setPIVA(request.PIVA());
+        utente.setEmail(request.email());
+
+        Utente saved = utenteService.saveUtente(utente, password);
+        return saved;
     }
 }

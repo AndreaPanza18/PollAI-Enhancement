@@ -1,6 +1,6 @@
 package com.example.pollai;
 
-import com.example.pollai.utente.Utente;
+import com.example.pollai.common.dto.RegisterRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.ui.ExtendedModelMap;
@@ -28,7 +28,7 @@ class ApplicationCoverageTest {
         ExtendedModelMap model = new ExtendedModelMap();
 
         assertEquals("registeruser", controller.registerPage(model));
-        assertInstanceOf(Utente.class, model.getAttribute("user"));
+        assertInstanceOf(RegisterRequest.class, model.getAttribute("user"));
     }
 
     @Test

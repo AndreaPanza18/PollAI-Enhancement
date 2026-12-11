@@ -8,7 +8,7 @@ As documented in the [Lab1_CICD](Lab1_CICD.md) document, we also integrated the 
 The coverage was computed on all the classes of the `webapp` module.
 This module contains services, controllers and entities that manage the business logic of the app.
 
-The `DAO` interfaces and `config` have no executable code, so we configured JaCoCo to exclude them from the analysis.
+The `DAO`, `DTO` interfaces and `Config` have no executable code, so we configured JaCoCo to exclude them from the analysis.
 
 The 10 Selenium tests need the application running on `localhost:8080`, so they are excluded from the lifecycle by Surefire and do not contribute to coverage. The coverage comes from the JUnit and Mockito unit tests only.
 

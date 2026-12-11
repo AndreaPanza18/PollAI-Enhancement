@@ -1,6 +1,6 @@
 package com.example.pollai;
 
-import com.example.pollai.utente.Utente;
+import com.example.pollai.common.dto.RegisterRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +30,7 @@ public class MainController {
     //Mapping verso la pagina di registrazione per l'Utente
     @GetMapping("/register-page")
     public String registerPage(final Model model){
-        model.addAttribute("user", new Utente());
+        model.addAttribute("user", new RegisterRequest(null, null, null, null, null, null));
         return "registeruser";
     }
 

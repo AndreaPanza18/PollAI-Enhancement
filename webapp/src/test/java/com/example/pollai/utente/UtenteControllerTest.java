@@ -1,5 +1,6 @@
 package com.example.pollai.utente;
 
+import com.example.pollai.common.dto.RegisterRequest;
 import com.example.pollai.pollaio.Pollaio;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,8 @@ import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -78,13 +81,28 @@ class UtenteControllerTest {
 
     @Test
     void testRegister() {
+        RegisterRequest request = new RegisterRequest(
+                "Mario", "Rossi", "+393331234567", null,
+                "IT12345678901", "mario.rossi@example.com");
+        MockHttpSession registrationSession = new MockHttpSession();
         when(utenteService.saveUtente(any(Utente.class), eq("Sup3rm@n!")))
                 .thenReturn(testUser);
 
-        String result = utenteController.register(testUser, "Sup3rm@n!", new MockHttpSession());
+        String result = utenteController.register(request, "Sup3rm@n!", registrationSession);
 
         assertEquals("configura-pollaio", result);
-        verify(utenteService, times(1)).saveUtente(any(Utente.class), eq("Sup3rm@n!"));
+        org.mockito.ArgumentCaptor<Utente> savedUserCaptor =
+                org.mockito.ArgumentCaptor.forClass(Utente.class);
+        verify(utenteService).saveUtente(savedUserCaptor.capture(), eq("Sup3rm@n!"));
+
+        Utente mappedUser = savedUserCaptor.getValue();
+        assertEquals("Mario", mappedUser.getNome());
+        assertEquals("Rossi", mappedUser.getCognome());
+        assertEquals("+393331234567", mappedUser.getPhone_number());
+        assertNull(mappedUser.getRasvsl());
+        assertEquals("IT12345678901", mappedUser.getPIVA());
+        assertEquals("mario.rossi@example.com", mappedUser.getEmail());
+        assertSame(testUser, registrationSession.getAttribute("user"));
     }
 
     @Test

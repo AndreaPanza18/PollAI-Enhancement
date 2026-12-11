@@ -38,7 +38,7 @@ The following results come from the PIT report (`webapp/target/pit-reports/index
 |---|---:|---:|
 |Line coverage|98%|98%|
 |Mutation score|84%|88%|
-|Test stregth|86%|89%|
+|Test stregth|86%|90%|
 |Killed|236|245|
 |Survived|39|30|
 |No coverage|5|5|
@@ -54,7 +54,7 @@ Areas with surviving or uncovered `VOID_METHOD_CALLS` need stronger assertions o
 
 ### Coverage limits (post-fix)
 
-The updated tests killed 9 additional mutants, raising the mutation score from 84% to 88% and test strength from 86% to 89%. Line coverage remained at 98%.
+The updated tests killed 9 additional mutants, raising the mutation score from 84% to 88% and test strength from 86% to 90%. Line coverage remained at 98%.
 
 The most frequent remaining survivors are `VOID_METHOD_CALLS` (24) and `CONDITIONALS_BOUNDARY` (2). There is also 1 surviving `BooleanTrueReturnValsMutator`, 2 `NullReturnValsMutator` mutants and 1 `MathMutator` mutant.
 
