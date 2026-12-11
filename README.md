@@ -69,76 +69,39 @@ The work focuses on automated testing, continuous integration and delivery, cont
 
 ### [**Lab 1 – CI/CD**](dependability-lab/Lab1_CICD.md)
 
-
-Implementation of automated CI/CD pipelines using GitHub Actions.
-
-The activities include:
-- Automated compilation and test execution.
-- Code coverage report generation and publication through Codecov.
-- Automated release management based on commit messages.
-- Automated Docker image building and publication to Docker Hub.
-- Integration of security checks into the development workflow.
+Automatic pipelines for test execution, security checks, build and release of the application.
 
 ### [**Lab 2 – Docker & Containerization**](dependability-lab/Lab2_Docker.md)
 
 Containerization of the application using Docker and Docker Compose.
 
-The activities include:
-- Development of dedicated Dockerfiles for the application, Eureka Server, and UovaService.
-- Implementation of multi-stage builds to reduce runtime image size.
-- Configuration of inter-service communication through Docker Compose.
-- Health checks and service startup dependencies.
-- Secure management of environment variables and application credentials.
-
 ### [**Lab 3 – Software Testing**](dependability-lab/Lab3_Testing.md)
 
 Design and implementation of an automated testing strategy using JUnit 5 and Mockito.
 
-The activities focus on:
-- Unit testing of business logic and service components.
-- Validation of application rules and data constraints.
-- Testing of HTTP controllers.
-- Isolation of application components from external dependencies.
-- Regression prevention through automated test execution.
-
 ### [**Lab 4 – Code Coverage**](dependability-lab/Lab4_Coverage.md)
 
-Analysis of test coverage using JaCoCo.
-
-The activities focus on identifying critical application components, measuring test coverage, and integrating coverage analysis into the CI/CD pipeline to monitor the effectiveness of the testing strategy.
+Criteria and results of test coverage analysis using JaCoCo.
 
 ### [**Lab 4 – Mutation Testing**](dependability-lab/Lab4_Mutation.md)
 
 Evaluation of test suite effectiveness through mutation testing using PIT (Pitest).
 
-The objective is to assess whether the existing tests can detect artificially introduced defects and identify weaknesses in the testing strategy.
-
 ### [**Lab 5 – Formal Verification**](dependability-lab/Lab5_Verification.md)
 
 Application of formal verification techniques using Java Modeling Language (JML) and OpenJML.
-
-The activities include:
-- Definition of class invariants and method contracts.
-- Specification of preconditions, postconditions, and exceptional behavior.
-- Extended Static Checking (ESC).
-- Runtime Assertion Checking (RAC).
-
-The goal is to verify selected correctness properties and strengthen the reliability of critical application components.
 
 ### [**Lab 6 – Benchmarking**](dependability-lab/Lab6_Benchmarking.md)
 
 Performance evaluation through microbenchmarking using Java Microbenchmark Harness (JMH), JU2JMH, and AMBER.
 
-The activities include:
-- Identification of performance-critical methods.
-- Benchmark implementation and execution.
-- Analysis of execution time under different workloads.
-- Comparison between standard JMH warmups and AMBER dynamic halting.
-- Identification and optimization of performance bottlenecks.
-
 ### [**Lab 7 – Security**](dependability-lab/Lab7_Security.md)
 
+Security analysis using CodeQL, secret scanning, Dependabot, and CI/CD security checks to identify vulnerabilities.
+
 ### [**Lab 8 – Security and Quality**](dependability-lab/Lab8_Security_and_Quality.md)
+
+Integration of GitGuardian, Snyk, and SonarQube Cloud for secret detection, dependency analysis, and continuous security and code quality assessment.
 
 ---
 
