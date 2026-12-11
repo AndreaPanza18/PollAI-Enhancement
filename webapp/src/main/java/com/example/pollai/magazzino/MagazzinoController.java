@@ -22,9 +22,9 @@ public class MagazzinoController {
     public static final String LOGIN_VIEW = "login";
     public static final String REFERER = "Referer";
     public static final String REDIRECT = "redirect:";
-    @Autowired(required = false)
+    @Autowired
     private MagazzinoService magazzinoService;
-    @Autowired(required = false)
+    @Autowired
     private UtenteService utenteService;
 
     private static final Logger log = LoggerFactory.getLogger(UtenteController.class);
