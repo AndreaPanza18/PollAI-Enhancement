@@ -56,7 +56,7 @@ We analyzed the health of the development community by investigating potential c
 
 We reviewed the project's third-party dependencies and their licensing requirements, assessing their compatibility and compliance. We also introduced an explicit project license to establish clear terms for software distribution and reuse.
 
-For further details about the methodologies, tools, analyses, and results, please refer to the [**Technical Report**]().
+For further details about the methodologies, tools, analyses, and results, please refer to the [**Technical Report**](https://drive.google.com/file/d/1ptpuLggPUXTm5KsKMaUBqbsOkSflHlXb/view?usp=sharing).
 
 
 ---
@@ -261,7 +261,7 @@ docker compose up --build
 
 ---
 
-## 📃 License
+# 📃 License
 
 This project is distributed under the [MIT License](LICENSE).
 
