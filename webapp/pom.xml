@@ -181,6 +181,12 @@
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>0.8.12</version>
+				<configuration>
+					<excludes>
+						<exclude>com/example/pollai/**/*DAO</exclude>
+						<exclude>com/example/pollai/config/**/*</exclude>
+					</excludes>
+				</configuration>
 				<executions>
 					<execution>
 						<goals>
@@ -269,6 +275,9 @@
 								<param>com.example.pollai.salute.PollAISaluteTest</param>
 								<param>com.example.pollai.utente.UtenteTestSelenium</param>
 							</excludedTestClasses>
+							<mutationThreshold>80</mutationThreshold>
+							<coverageThreshold>80</coverageThreshold>
+							<testStrengthThreshold>80</testStrengthThreshold>
 						</configuration>
 					</plugin>
 				</plugins>

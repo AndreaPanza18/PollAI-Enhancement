@@ -2,6 +2,8 @@
 
 We measured the code coverage with JaCoCo, and used it as a quality gate for the CI/CD pipeline.
 
+As documented in the [Lab1_CICD](Lab1_CICD.md) document, we also integrated the Jacoco analysis in automated Github workflows.
+
 ## Classes to test
 The coverage was computed on all the classes of the `webapp` module.
 This module contains services, controllers and entities that manage the business logic of the app.
@@ -26,8 +28,6 @@ We set the minimum coverage criteria for test cases to:
 - **Branch coverage (75%)**: at least 75% of branches need to be reached by tests;
 - **Class coverage (100%)**: no class can be left untested.
 
-The Jacoco analysis has been integrated in automated Github workflows, for more details refer to [Lab1_CICD](dependability-lab/Lab1_CICD.md).
-
 The XML report is then uploaded on Codecov, which provides the badge in the [README](../README.md).
 
 ## Analysis
@@ -39,7 +39,7 @@ The following results come from the JaCoCo report (`webapp/target/site/jacoco/in
 |Branch coverage|83%|
 |Class coverage|100%|
 
-### Coverage minimum
+### Coverage limits
 **Lowest line coverage classes:**
 - `PollAiApplication.java`: **58%**.
 
@@ -48,7 +48,6 @@ The following results come from the JaCoCo report (`webapp/target/site/jacoco/in
 - `Pollaio.java`: **71%**;
 - `UtenteController.java`: **75%**;
 - `UtenteService.java`: **75%**.
-
 
 **Methods not covered:** 
 - `main(String[])` in `PollAiApplication.java`.

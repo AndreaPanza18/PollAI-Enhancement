@@ -1,56 +1,63 @@
 # Lab 4: Mutation testing
 
-We ran mutation testing on the `webapp` module with PIT 1.18.2 and `pitest-junit5-plugin` 1.2.2. PIT injects small faults (mutants) in the bytecode and re-runs the tests: a mutant is *killed* if a test fails, *survived* otherwise. This shows whether the tests actually detect bugs, while coverage only shows which lines they execute.
+We ran mutation testing using PiTest, verifying the quality of the test suite provided to the project, in other words if they actually detect bugs introduced in the code.
+
+As documented in the [Lab1_CICD](Lab1_CICD.md) document, we also integrated the Pitest analysis in a dedicated Github workflow, started manually with `workflow_dispatch`.
 
 ## Classes to test
-The configuration is in the `pitest` profile of `webapp/pom.xml`:
+The testing was computed on all the classes of the `webapp` module.
+This mutate all the classes in the [Lab4_Coverage](Lab4_Coverage.md) scope, allowing to verify weak tests cases to correct.
+
+The 10 Selenium tests need the application running on `localhost:8080`, so they are excluded from the lifecycle by Surefire and do not contribute to coverage. The coverage comes from the JUnit and Mockito unit tests only.
+
+## Configuration
+We created a custom `pitest` profile in `webapp/pom.xml`, to only execute the mutation testing on explicit request.
+
+We configured the profile as follows:
 - `targetClasses`: `com.example.pollai.*`;
 - `targetTests`: `com.example.pollai.*`;
 - `excludedTestClasses`: the 10 Selenium tests;
-- mutators and output format: PIT defaults.
+- mutators and output format: `PIT defaults`.
 
-We mutate all the production classes, the same scope of [Lab4_Coverage](Lab4_Coverage.md), because services, controllers and entities contain the validation and business rules. This allows us to find the tests that execute code without really verifying it.
+### Quality Gate
+|`metric`|minimum|
+|---|---:|
+|Mutation score|80%|
+|Line coverage|80%|
+|Test strength|80%|
 
-The Selenium tests are excluded because they need the application running on `localhost:8080`: PIT would see them fail on the unmutated code and stop the analysis.
-
-In the root `pom.xml` PIT is declared with `<skip>true</skip>`, so it is not run on the other modules (`EurekaServer` produced errors). It only runs on `webapp` through the profile.
-
-## Integration in the CI/CD pipeline
-Mutation tests re-run the suite for every mutant, so they are too slow for every commit. They are not part of [`ci.yml`](../.github/workflows/ci.yml), but have a dedicated workflow, [`pitest.yml`](../.github/workflows/pitest.yml), started manually with `workflow_dispatch`.
-
-It is composed of the following steps:
-- checkout of the repository;
-- configures JDK 21 Temurin (the same JDK version used in the project);
-- runs the command: `mvn -B -ntp -f webapp/pom.xml -Ppitest test-compile pitest:mutationCoverage`;
-- uploads `webapp/target/pit-reports` as the `pitest-report` artifact, even if the previous steps failed.
-
-The `-Ppitest` profile is needed because the plugin configuration is not in the default build, which keeps `mvn verify` fast.
-
-## Thresholds
-We did not set `mutationThreshold` or `coverageThreshold`, the workflow only fails on execution errors. We made this choice because:
-- the workflow is manual and not a merge gate;
-- a threshold chosen before measuring the score would be arbitrary;
-- the useful result is the list of survived mutants, which shows the missing assertions.
-
-The quality gate for the tests remains the JaCoCo check of [Lab4_Coverage](Lab4_Coverage.md).
+We set the minimum coverage criteria for mutation testing to:
+- **Mutation score (80%)**: at least 80% of the generated mutants must be killed;
+- **Line coverage (80%)**: at least 80% of executable lines must be covered;
+- **Test strength (80%)**: at least 80% of covered mutants must be killed.
 
 ## Analysis
-The following results come from the PIT report (`webapp/target/pit-reports/<timestamp>/index.html`):
+The following results come from the PIT report (`webapp/target/pit-reports/index.html`), generated with `mvn -f webapp/pom.xml -Ppitest test-compile pitest:mutationCoverage`:
 
-|`metric`|result|
-|---|---:|
-|Mutation score|__ %|
-|Killed|__|
-|Survived|__|
-|No coverage|__|
-|Timed out|__|
+|`metric`|pre-fix|post-fix|
+|---|---:|---:|
+|Line coverage|98%|-|
+|Mutation score|84%|-|
+|Test stregth|86%|-|
+|Killed|236|-|
+|Survived|39|-|
+|No coverage|5|-|
+|Timed out|0|-|
 
-- **Patterns in survived mutants:** _to fill_
-- **Areas with low mutation coverage:** _to fill_
+### Coverage limits (pre-fix)
 
-## Improvements
-We identified the following improvements:
-1. Kill the survived mutants, adding assertions on exact values and boundaries, and `verify()` on the Mockito mocks for the removed void calls;
-2. Add boundary tests for hen weight and age and for the stock thresholds, where `CONDITIONALS_BOUNDARY` mutants usually survive;
-3. Set `mutationThreshold` and `coverageThreshold` to 80% once the baseline score is known;
-4. Run the workflow before each release.
+**Survived mutants:**
+The most frequent survivors are `VOID_METHOD_CALLS` (25) and `CONDITIONALS_BOUNDARY` (6);
+
+**Areas with low mutation coverage:**
+Areas with surviving or uncovered `VOID_METHOD_CALLS` need stronger assertions or Mockito `verify()` calls.
+
+### Coverage limits (post-fix)
+! TODO: implement fixes (guided by SonarQube)
+
+## Considerations and improvements
+
+As already discussed in [Lab4_Coverage](Lab4_Coverage.md), we did not aim for 100% coverage: the quality gate was met by the coverage, but we used the pitest reports to:
+- learn which methods miss input checks;
+- improve the assertion on weak test methods;
+- correct test methods with no assertions.
