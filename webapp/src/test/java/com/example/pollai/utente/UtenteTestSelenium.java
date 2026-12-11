@@ -6,11 +6,13 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.Dimension;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.JavascriptExecutor;
 
 import java.nio.file.Paths;
 import java.util.*;
+
+import static org.junit.Assert.assertFalse;
+
 public class UtenteTestSelenium {
   private WebDriver driver;
   private Map<String, Object> vars;
@@ -57,10 +59,8 @@ public class UtenteTestSelenium {
     driver.findElement(By.id("pIVA")).sendKeys("IT14345678910");
     driver.findElement(By.cssSelector(".submit")).click();
     driver.findElement(By.cssSelector(".form")).click();
-    {
-      List<WebElement> elements = driver.findElements(By.id("passwordError"));
-      assert(elements.size() > 0);
-    }
+    String messaggioErrore = driver.findElement(By.id("passwordError")).getText();
+    assertFalse("Atteso un messaggio di errore in #passwordError", messaggioErrore.isBlank());
     driver.close();
   }
   @Test
@@ -73,10 +73,8 @@ public class UtenteTestSelenium {
     driver.findElement(By.id("password")).sendKeys("diegolove");
     driver.findElement(By.cssSelector(".button-login")).click();
     driver.findElement(By.id("passwordError")).click();
-    {
-      List<WebElement> elements = driver.findElements(By.id("passwordError"));
-      assert(elements.size() > 0);
-    }
+    String messaggioErrore = driver.findElement(By.id("passwordError")).getText();
+    assertFalse("Atteso un messaggio di errore in #passwordError", messaggioErrore.isBlank());
     driver.close();
   }
   @Test
@@ -91,10 +89,8 @@ public class UtenteTestSelenium {
     driver.findElement(By.id("password")).sendKeys("!Giulastarza72");
     driver.findElement(By.cssSelector(".button-login")).click();
     driver.findElement(By.cssSelector("body")).click();
-    {
-      List<WebElement> elements = driver.findElements(By.id("emailError"));
-      assert(elements.size() > 0);
-    }
+    String messaggioErrore = driver.findElement(By.id("emailError")).getText();
+    assertFalse("Atteso un messaggio di errore in #emailError", messaggioErrore.isBlank());
   }
 
   @Test
@@ -125,10 +121,8 @@ public class UtenteTestSelenium {
 
     driver.findElement(By.cssSelector(".submit")).click();
     driver.findElement(By.id("emailError")).click();
-    {
-      List<WebElement> elements = driver.findElements(By.id("emailError"));
-      assert(elements.size() > 0);
-    }
+    String messaggioErrore = driver.findElement(By.id("emailError")).getText();
+    assertFalse("Atteso un messaggio di errore in #emailError", messaggioErrore.isBlank());
     driver.close();
   }
 }

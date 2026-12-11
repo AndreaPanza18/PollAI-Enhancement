@@ -19,9 +19,11 @@ JaCoCo is configured in the `webapp/pom.xml` with three executions:
 3. `jacoco-check` (`verify` phase) - fails the build if the coverage criteria are not met.
 
 ### Quality Gate
-|`metric`|`LINE`|`LINE`|`CLASS`|
-|---|---:|---:|---:|
-|coverage|80%|75%|100%|
+|`metric`|minimum|
+|---|---:|
+|`LINE`|80%|
+|`BRANCH`|75%|
+|`CLASS`|100%|
 
 We set the minimum coverage criteria for test cases to:
 - **Line coverage (80%)**: at least 80% of statements need to be reached by tests;

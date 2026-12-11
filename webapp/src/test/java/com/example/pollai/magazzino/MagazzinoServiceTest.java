@@ -116,6 +116,7 @@ class MagazzinoServiceTest {
 
         Magazzino result = magazzinoService.modificaFarmaco(magazzino, 1L, 5);
 
+        assertSame(magazzino, result);
         assertEquals(15, farmaco.getQuantita());
         verify(farmacoDAO, times(1)).save(farmaco);
         verify(magazzinoDAO, times(1)).save(magazzino);
@@ -131,7 +132,16 @@ class MagazzinoServiceTest {
 
         Magazzino result = magazzinoService.modificaFarmaco(magazzino, 1L, -15);
 
+        assertSame(magazzino, result);
         assertEquals(10, farmaco.getQuantita()); // No change
+        verify(farmacoDAO, never()).save(farmaco);
+        verify(magazzinoDAO, never()).save(magazzino);
+
+        // Il valore zero è il limite esatto: anche in questo caso la quantità non cambia.
+        Magazzino zeroResult = magazzinoService.modificaFarmaco(magazzino, 1L, -10);
+
+        assertSame(magazzino, zeroResult);
+        assertEquals(10, farmaco.getQuantita());
         verify(farmacoDAO, never()).save(farmaco);
         verify(magazzinoDAO, never()).save(magazzino);
     }
@@ -217,6 +227,7 @@ class MagazzinoServiceTest {
 
         Magazzino result = magazzinoService.modificaCibo(magazzino, 1L, 5);
 
+        assertSame(magazzino, result);
         assertEquals(15, cibo.getQuantita());
         verify(ciboDAO, times(1)).save(cibo);
         verify(magazzinoDAO, times(1)).save(magazzino);
@@ -232,7 +243,16 @@ class MagazzinoServiceTest {
 
         Magazzino result = magazzinoService.modificaCibo(magazzino, 1L, -15);
 
+        assertSame(magazzino, result);
         assertEquals(10, cibo.getQuantita()); // No change
+        verify(ciboDAO, never()).save(cibo);
+        verify(magazzinoDAO, never()).save(magazzino);
+
+        // Verifica anche il limite esatto a zero nello stesso scenario.
+        Magazzino zeroResult = magazzinoService.modificaCibo(magazzino, 1L, -10);
+
+        assertSame(magazzino, zeroResult);
+        assertEquals(10, cibo.getQuantita());
         verify(ciboDAO, never()).save(cibo);
         verify(magazzinoDAO, never()).save(magazzino);
     }

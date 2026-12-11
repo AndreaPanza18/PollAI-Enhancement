@@ -22,9 +22,9 @@ We configured the profile as follows:
 ### Quality Gate
 |`metric`|minimum|
 |---|---:|
-|Mutation score|80%|
-|Line coverage|80%|
-|Test strength|80%|
+|`Mutation score`|80%|
+|`Line coverage`|80%|
+|`Test strength`|80%|
 
 We set the minimum coverage criteria for mutation testing to:
 - **Mutation score (80%)**: at least 80% of the generated mutants must be killed;
@@ -36,13 +36,13 @@ The following results come from the PIT report (`webapp/target/pit-reports/index
 
 |`metric`|pre-fix|post-fix|
 |---|---:|---:|
-|Line coverage|98%|-|
-|Mutation score|84%|-|
-|Test stregth|86%|-|
-|Killed|236|-|
-|Survived|39|-|
-|No coverage|5|-|
-|Timed out|0|-|
+|Line coverage|98%|98%|
+|Mutation score|84%|88%|
+|Test stregth|86%|89%|
+|Killed|236|245|
+|Survived|39|30|
+|No coverage|5|5|
+|Timed out|0|0|
 
 ### Coverage limits (pre-fix)
 
@@ -53,7 +53,10 @@ The most frequent survivors are `VOID_METHOD_CALLS` (25) and `CONDITIONALS_BOUND
 Areas with surviving or uncovered `VOID_METHOD_CALLS` need stronger assertions or Mockito `verify()` calls.
 
 ### Coverage limits (post-fix)
-! TODO: implement fixes (guided by SonarQube)
+
+The updated tests killed 9 additional mutants, raising the mutation score from 84% to 88% and test strength from 86% to 89%. Line coverage remained at 98%.
+
+The most frequent remaining survivors are `VOID_METHOD_CALLS` (24) and `CONDITIONALS_BOUNDARY` (2). There is also 1 surviving `BooleanTrueReturnValsMutator`, 2 `NullReturnValsMutator` mutants and 1 `MathMutator` mutant.
 
 ## Considerations and improvements
 

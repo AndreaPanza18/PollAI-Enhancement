@@ -7,9 +7,17 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.*;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 public class PollAISaluteTest {
   private WebDriver driver;
   private Map<String, Object> vars;
@@ -39,17 +47,44 @@ public class PollAISaluteTest {
     driver.findElement(By.id("password")).click();
     driver.findElement(By.id("password")).sendKeys("!Salute1");
     driver.findElement(By.cssSelector(".button-login")).click();
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
     driver.findElement(By.linkText("Health")).click();
+    wait.until(ExpectedConditions.urlContains("/accesso-salute"));
+    assertTrue("Atteso di trovarsi sulla pagina /accesso-salute", driver.getCurrentUrl().contains("/accesso-salute"));
+
+    // Prima gallina: dettagli, consiglio e contatto del veterinario
     driver.findElement(By.cssSelector("li:nth-child(1) button")).click();
+    WebElement dettagli = driver.findElement(By.id("dettagliGallina"));
+    assertTrue("Attesi i dettagli della prima gallina", dettagli.isDisplayed());
+    assertFalse("Atteso l'ID della gallina nei dettagli", driver.findElement(By.id("dettagli-id")).getText().isBlank());
+
     driver.findElement(By.cssSelector("button:nth-child(6)")).click();
+    wait.until(d -> !d.findElement(By.id("messaggioSalute")).getText().isBlank());
+    assertFalse("Atteso un consiglio sulla salute della gallina", driver.findElement(By.id("messaggioSalute")).getText().isBlank());
+
     driver.findElement(By.cssSelector("button:nth-child(7)")).click();
+    WebElement veterinario = driver.findElement(By.id("dettagliVeterinario"));
+    assertTrue("Attesi i dettagli del veterinario", veterinario.isDisplayed());
+    assertTrue("Atteso il cognome del veterinario", veterinario.getText().contains("Rossi"));
+
+    // Seconda gallina: i dettagli devono aggiornarsi e il contatto del veterinario si nasconde
+    String idPrimaGallina = driver.findElement(By.id("dettagli-id")).getText();
     driver.findElement(By.cssSelector("li:nth-child(2) button")).click();
+    assertFalse("Attesi i dettagli di una gallina diversa dalla prima",
+        idPrimaGallina.equals(driver.findElement(By.id("dettagli-id")).getText()));
+    assertFalse("Il contatto del veterinario dovrebbe essere nascosto", driver.findElement(By.id("dettagliVeterinario")).isDisplayed());
+
     driver.findElement(By.cssSelector("button:nth-child(6)")).click();
     driver.findElement(By.cssSelector("button:nth-child(7)")).click();
     driver.findElement(By.cssSelector(".initials")).click();
     driver.findElement(By.cssSelector(".user-profile")).click();
     driver.findElement(By.cssSelector("p:nth-child(1)")).click();
     driver.findElement(By.linkText("Logout")).click();
+
+    // Dopo il logout viene mostrata la pagina di login
+    wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("email")));
+    assertFalse("Attesa la pagina di login dopo il logout", driver.findElements(By.id("password")).isEmpty());
     driver.findElement(By.cssSelector("img")).click();
   }
 
@@ -81,6 +116,13 @@ public class PollAISaluteTest {
     driver.findElement(By.id("document")).sendKeys(pdfPath);
     driver.findElement(By.cssSelector(".submit")).click();
     driver.findElement(By.linkText("Health")).click();
+
+    // La registrazione deve andare a buon fine e portare all'area salute
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    wait.until(ExpectedConditions.urlContains("/accesso-salute"));
+    assertTrue("Atteso di trovarsi sulla pagina /accesso-salute", driver.getCurrentUrl().contains("/accesso-salute"));
+    assertEquals("HEALTH MANAGEMENT AREA",
+        driver.findElement(By.cssSelector(".content-container h1")).getText().trim().toUpperCase());
   }
 
   public static String generateRandomEmail() {

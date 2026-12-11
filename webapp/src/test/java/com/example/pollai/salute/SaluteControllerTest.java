@@ -74,6 +74,7 @@ class SaluteControllerTest {
         assertEquals("gestione-salute", viewName);
 
         verify(session, times(1)).setAttribute("user", utente);
+        verify(session, times(1)).setAttribute("galline", pollaio.getGalline());
     }
 
 
@@ -141,7 +142,15 @@ class SaluteControllerTest {
 
         ResponseEntity<Map<String, String>> viewName = saluteController.richiediConsiglio("1", session);
 
-        assertEquals(viewName.getBody().get("message") , "The hen is in good health.");
+        assertEquals("The hen is in good health.", viewName.getBody().get("message"));
+
+        // Entrambi gli estremi sono inclusi nell'intervallo di peso salutare.
+        gallina.setPeso(1500);
+        assertEquals("The hen is in good health.",
+                saluteController.richiediConsiglio("1", session).getBody().get("message"));
+        gallina.setPeso(2500);
+        assertEquals("The hen is in good health.",
+                saluteController.richiediConsiglio("1", session).getBody().get("message"));
 
     }
 

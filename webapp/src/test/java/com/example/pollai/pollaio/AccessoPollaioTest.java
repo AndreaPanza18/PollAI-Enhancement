@@ -5,6 +5,10 @@ import org.junit.Test;
 import org.junit.Before;
 import org.junit.After;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -48,6 +52,11 @@ public class AccessoPollaioTest {
         chickenCoopLink.click();
 
         wait.until(ExpectedConditions.urlContains("/accesso-pollaio"));
+
+        assertTrue("Atteso di trovarsi sulla pagina /accesso-pollaio", driver.getCurrentUrl().contains("/accesso-pollaio"));
+        assertEquals("Chicken Coop", driver.findElement(By.cssSelector(".content-container h1")).getText().trim());
+        assertFalse("Atteso il nome dell'utente nella pagina del pollaio",
+                driver.findElement(By.cssSelector(".nome-utente")).getText().isBlank());
 
         driver.findElement(By.cssSelector("p:nth-child(1)")).click();
         driver.findElement(By.cssSelector(".content-container")).click();

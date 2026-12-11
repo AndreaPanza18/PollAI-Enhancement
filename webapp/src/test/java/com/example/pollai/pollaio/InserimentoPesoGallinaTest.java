@@ -6,6 +6,8 @@ import org.junit.Test;
 import org.junit.Before;
 import org.junit.After;
 
+import static org.junit.Assert.assertFalse;
+
 
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -80,7 +82,11 @@ public class InserimentoPesoGallinaTest {
 
         driver.findElement(By.cssSelector("button[type='submit']")).click();
 
-        driver.quit();
+        // La gallina con i valori corretti deve comparire nell'elenco del pollaio
+        By gallinaInserita = By.xpath("//div[@class='pollame-display']//li[.//span[normalize-space()='5'] and .//span[normalize-space()='2500']]");
+        wait.until(ExpectedConditions.presenceOfElementLocated(gallinaInserita));
+        assertFalse("Attesa la gallina (eta 5, peso 2500) nell'elenco del pollaio",
+                driver.findElements(gallinaInserita).isEmpty());
     }
 
 
