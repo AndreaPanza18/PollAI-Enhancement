@@ -3,51 +3,56 @@
 We measured the code coverage with JaCoCo, and used it as a quality gate for the CI/CD pipeline.
 
 ## Classes to test
-The coverage was computed on all the production classes of the `webapp` module.
-
+The coverage was computed on all the classes of the `webapp` module.
 This module contains services, controllers and entities that manage the business logic of the app.
 
-The DAO interfaces and Config have no executable code, so we configured JaCoCo to exclude them from the analysis.
+The `DAO` interfaces and `config` have no executable code, so we configured JaCoCo to exclude them from the analysis.
 
 The 10 Selenium tests need the application running on `localhost:8080`, so they are excluded from the lifecycle by Surefire and do not contribute to coverage. The coverage comes from the JUnit and Mockito unit tests only.
 
-## Integration in the CI/CD pipeline
+## Configuration
 JaCoCo is configured in the `webapp/pom.xml` with three executions:
 1. `prepare-agent` - attaches the JaCoCo agent to the JVM running the tests;
 2. `report` (`test` phase) - generates the HTML and XML reports in `webapp/target/site/jacoco/`;
-3. `jacoco-check` (`verify` phase) - fails the build if the criteria are not met.
+3. `jacoco-check` (`verify` phase) - fails the build if the coverage criteria are not met.
 
-The [`ci.yml`](../.github/workflows/ci.yml) workflow runs `mvn -B -ntp clean verify` in the `test` job, so the check is executed on any `push` and `pull request` action on the `dependability` branch. A fail stops the `security` and `build-docker` jobs.
+### Quality Gate
+|`metric`|`LINE`|`LINE`|`CLASS`|
+|---|---:|---:|---:|
+|coverage|80%|75%|100%|
 
-The XML report is then uploaded on Codecov, which provides the badge in the [README](../README.md). A fail in Codecov loading never causes a fail in the pipeline, since the quality gate is the Maven check.
+We set the minimum coverage criteria for test cases to:
+- **Line coverage (80%)**: at least 80% of statements need to be reached by tests;
+- **Branch coverage (75%)**: at least 75% of branches need to be reached by tests;
+- **Class coverage (100%)**: no class can be left untested.
 
-## Thresholds
-The `jacoco-check` execution has one rule on the whole module (`BUNDLE`):
+The Jacoco analysis has been integrated in automated Github workflows, for more details refer to [Lab1_CICD](dependability-lab/Lab1_CICD.md).
 
-|`counter`|`LINE`|`CLASS`|
-|---|---:|---:|
-|covered ratio|70%|100%|
-
-- **Line coverage (70%)**: requires the business logic to be tested, without forcing tests on trivial getters and Spring glue code that unit tests cannot reach;
-- **Class coverage (100%)**: no class can be left untested. A high line average could hide an entire untested class, this is why `ApplicationCoverageTest` exists.
-
-The branch coverage is not constrained.
+The XML report is then uploaded on Codecov, which provides the badge in the [README](../README.md).
 
 ## Analysis
 The following results come from the JaCoCo report (`webapp/target/site/jacoco/index.html`), generated with `mvn -f webapp/pom.xml clean verify`:
 
 |`metric`|result|
 |---|---:|
-|Line coverage|__ %|
-|Branch coverage|__ %|
+|Line coverage|96%|
+|Branch coverage|83%|
 |Class coverage|100%|
 
-- **Lowest coverage classes:** _to fill_
-- **Methods not covered:** _to fill_
+### Coverage minimum
+**Lowest line coverage classes:**
+- `PollAiApplication.java`: **58%**.
 
-## Improvements
-We identified the following improvements:
-1. Add a `BRANCH` rule (75%) to the quality gate, validation and error branches can currently stay untested;
-2. Raise the `LINE` threshold from 70% to 80% after fixing the lowest coverage classes;
-3. Change the rule from `BUNDLE` to `PACKAGE`, so a well tested package cannot hide a weak one;
-4. Test the uncovered methods, starting from the controllers' error paths and the entities' validation.
+**Lowest branch coverage classes:**
+- `MagazzinoService.java`: **62%**;
+- `Pollaio.java`: **71%**;
+- `UtenteController.java`: **75%**;
+- `UtenteService.java`: **75%**.
+
+
+**Methods not covered:** 
+- `main(String[])` in `PollAiApplication.java`.
+
+## Considerations and Future improvements
+
+We did not aim for 100% coverage: the quality gate was met by the coverage, and the remaining gaps are documented by the Jacoco report for future improvements.

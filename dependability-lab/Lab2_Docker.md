@@ -9,6 +9,7 @@ We engineered 3 separate Dockerfiles for our project:
 
 Multi-stage builds separate build-time dependencies from the runtime image, reducing its size.
 A `.dockerignore` file has been attached to each Dockerfile, excluding unnecessary files for size reduction.
+`COPY` instructions can invalidate the Docker image cache, we split them for each Dockerfile to preserve the downloaded dependencies in case a file is changed.
 
 ### Webapp  
 
