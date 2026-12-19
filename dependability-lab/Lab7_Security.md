@@ -26,7 +26,7 @@ Secret detection uses **GitGuardian** (`GitGuardian/ggshield-action`) with `GITG
 * Environment credentials kept out of version control.
 * `secrets.env` ignored in `.gitignore`; `secrets.env.example` documents structure.
 * CI/CD credentials stored in GitHub Actions Secrets.
-* 
+ 
 Result: No alerts after implementation.
 
 ## Dependency Management – Dependabot
