@@ -18,6 +18,14 @@ The `security-and-quality` query suite is enabled to detect security vulnerabili
 
 The workflow uses the official `github/codeql-action` and grants only the permissions required to read repository contents and publish security analysis results.
 
+The Code Scanning alerts emerged were about:
+- **Overly permissive regular expression range**: closed as false positive, the regular expression worked anyway.
+- **Useless parameter**: parameter not used in functions were deleted. 
+- **Unread local variable**: to verify that a variable to be saved is not null, JML requires it to be assigned; therefore, the local variables must remain, even if those are not used.
+- **Missing catch of NumberFormatException**: 
+- **Duplicate character in character class**
+- **Log Injection**: 
+
 ## Secret Scanning
 
 Secret detection is integrated into the CI/CD pipeline through **GitGuardian**, using the `GitGuardian/ggshield-action`.
@@ -30,6 +38,8 @@ Additional precautions are adopted for credential management:
 - `secrets.env` is excluded through `.gitignore`.
 - A `secrets.env.example` file provides the required configuration structure without exposing actual credentials.
 - CI/CD credentials are managed through GitHub Actions Secrets.
+
+After the implementation, no Secret Scanning alerts were found. 
 
 ## Dependency Management – Dependabot
 
@@ -48,6 +58,11 @@ The current configuration includes:
 Dependabot automatically checks dependencies for known vulnerabilities and outdated versions, proposing updates through pull requests.
 
 Each update must be reviewed and tested before merging to ensure that it does not introduce regressions or compatibility issues.
+
+The Dependabot's alerts that emerged were about updating versions of this tools:
+- **Selenium**
+- **Phi**
+- **HTTP Client 5**
 
 ## CI/CD Security Integration
 
