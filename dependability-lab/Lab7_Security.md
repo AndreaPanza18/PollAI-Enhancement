@@ -22,9 +22,9 @@ The Code Scanning alerts emerged were about:
 - **Overly permissive regular expression range**: closed as false positive, the regular expression worked anyway.
 - **Useless parameter**: parameter not used in functions were deleted. 
 - **Unread local variable**: to verify that a variable to be saved is not null, JML requires it to be assigned; therefore, the local variables must remain, even if those are not used.
-- **Missing catch of NumberFormatException**: 
+- **Missing catch of NumberFormatException**: the previous call to Integer.parseInt did not catch the exception, so it was fixed.
 - **Duplicate character in character class**
-- **Log Injection**: 
+- **Log Injection**: if unsanitized user input is written to a log entry, a malicious user may be able to forge new log entries. User input should be suitably sanitized before it is logged.
 
 ## Secret Scanning
 
