@@ -51,7 +51,14 @@ public class SaluteController {
     @PostMapping("/consiglio/{idGallina}")
     public ResponseEntity<Map<String, String>> richiediConsiglio(@PathVariable final String idGallina, final HttpSession session) {
         System.out.println("Richiesto consiglio per la gallina con ID: " + idGallina);
-        final int id = Integer.parseInt(idGallina);
+        final int id;
+        try {
+            id = Integer.parseInt(idGallina);
+        } catch (NumberFormatException e) {
+            final Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put(MESSAGE, "Invalid hen ID. A valid integer is required.");
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
 
         final Utente utente = (Utente) session.getAttribute("user");
         final Pollaio pollaio = utente.getPollaio();
