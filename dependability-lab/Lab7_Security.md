@@ -33,7 +33,7 @@ Result: No alerts after implementation.
 
 Configured in `.github/dependabot.yml`: Maven ecosystem, root (`/`), target `main`, daily updates, max 10 open PRs, maintainer assignee, `deps:` prefix. PRs are reviewed and tested before merge to prevent regressions. 
 
-Alerts covered updating **Selenium**, **Phi**, and **HTTP Client 5**.
+Alerts covered updating **Selenium**, **pitest**, and **HTTP Client 5**.
 
 ## CI/CD Security Integration
 
