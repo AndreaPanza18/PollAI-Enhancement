@@ -162,7 +162,7 @@ class UtenteControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("user", testUser);
 
-        String result = utenteController.profilo(session);
+        String result = utenteController.profilo();
 
         assertEquals("profilo", result);
     }

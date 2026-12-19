@@ -70,7 +70,7 @@ class MagazzinoControllerTest {
 
         doNothing().when(session).setAttribute("user", utente);
 
-        String viewName = magazzinoController.Magazzino(session, model);
+        String viewName = magazzinoController.Magazzino(session);
 
         assertEquals("magazzino", viewName);
         verify(session, times(1)).setAttribute("user", utente);
@@ -80,7 +80,7 @@ class MagazzinoControllerTest {
     void testMagazzinoWithUserNotLogged() {
         when(session.getAttribute("user")).thenReturn(null);
 
-        String viewName = magazzinoController.Magazzino(session, model);
+        String viewName = magazzinoController.Magazzino(session);
 
         assertEquals("login", viewName);
         verify(session, never()).setAttribute(eq("user"), any());
@@ -105,7 +105,7 @@ class MagazzinoControllerTest {
 
         doNothing().when(session).setAttribute("user", utente);
 
-        String viewName = magazzinoController.Magazzino(session, model);
+        String viewName = magazzinoController.Magazzino(session);
 
         assertEquals("magazzino", viewName);
         assertEquals(magazzino, utente.getMagazzino());

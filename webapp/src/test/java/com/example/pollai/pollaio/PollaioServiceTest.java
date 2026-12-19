@@ -125,7 +125,7 @@ class PollaioServiceTest {
 
     @Test
     void testAddGallina() {
-        Pollaio pollaio = new Pollaio(0, new ArrayList<>(), new Utente());
+        Pollaio pollaio = new Pollaio(new ArrayList<>(), new Utente());
         Gallina gallina = new Gallina("Razza1", 2, 3, null);
 
         pollaio.addGallina(gallina);

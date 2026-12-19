@@ -25,7 +25,7 @@ class PollaioTest {
         galline.add(new Gallina("Razza1", 2, 3, null)); // Aggiungi una gallina
         galline.add(new Gallina("Razza2", 3, 4, null)); // Aggiungi un'altra gallina
 
-        Pollaio pollaio = new Pollaio(galline.size(), galline, utente);
+        Pollaio pollaio = new Pollaio(galline, utente);
 
         assertEquals(2, pollaio.getQuantity(), "La quantità di galline dovrebbe essere 2");
         assertEquals(galline, pollaio.getGalline(), "Le galline dovrebbero essere correttamente assegnate al pollaio");
@@ -37,7 +37,7 @@ class PollaioTest {
         Utente utente = new Utente();
         List<Gallina> galline = new ArrayList<>();
 
-        Pollaio pollaio = new Pollaio(0, galline, utente);
+        Pollaio pollaio = new Pollaio(galline, utente);
 
         assertEquals(0, pollaio.getQuantity(), "La quantità di galline dovrebbe essere 0");
         assertTrue(pollaio.getGalline().isEmpty(), "La lista di galline dovrebbe essere vuota");
@@ -47,7 +47,7 @@ class PollaioTest {
 
     @Test
     void testAddGallina() {
-        Pollaio pollaio = new Pollaio(0, new ArrayList<>(), new Utente());
+        Pollaio pollaio = new Pollaio(new ArrayList<>(), new Utente());
         Gallina gallina = new Gallina("Razza1", 2, 3, null);
 
         pollaio.addGallina(gallina);
