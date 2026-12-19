@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // Validazione password
-        const passwordPattern = new RegExp(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\[\]{};':&quot\\|,.<>\/?]).{8,}$/);
+        const passwordPattern = new RegExp(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^*()_+\[\]{};':&quot\\|,.<>\/?]).{8,}$/);
         if (!passwordPattern.test(password)) {
             displayError("passwordError", "Password must be at least 8 characters long and contain uppercase letters, lowercase letters, numbers, and special characters.");
             isValid = false;

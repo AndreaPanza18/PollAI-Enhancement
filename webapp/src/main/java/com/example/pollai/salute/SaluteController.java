@@ -51,7 +51,7 @@ public class SaluteController {
     @PostMapping("/consiglio/{idGallina}")
     public ResponseEntity<Map<String, String>> richiediConsiglio(@PathVariable final String idGallina, final HttpSession session) {
         System.out.println("Richiesto consiglio per la gallina con ID: " + idGallina);
-        final int id = Integer.valueOf(idGallina);
+        final int id = Integer.parseInt(idGallina);
 
         final Utente utente = (Utente) session.getAttribute("user");
         final Pollaio pollaio = utente.getPollaio();

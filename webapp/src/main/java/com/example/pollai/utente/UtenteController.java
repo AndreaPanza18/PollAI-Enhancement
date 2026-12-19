@@ -88,7 +88,7 @@ public class UtenteController {
     }
 
     @GetMapping("/profilo")
-    public String profilo(final HttpSession session){
+    public String profilo(){
         return "profilo";
     }
 

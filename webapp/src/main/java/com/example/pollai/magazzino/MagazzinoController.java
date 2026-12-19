@@ -32,7 +32,7 @@ public class MagazzinoController {
 
 
     @GetMapping("/accesso-magazzino")
-    public String Magazzino(final HttpSession session, final Model model){
+    public String Magazzino(final HttpSession session){
         final Utente utente = getUtente(session);
         if(utente == null) return LOGIN_VIEW;
 
@@ -100,9 +100,6 @@ public class MagazzinoController {
 
         // Ottieni il riferimento della pagina precedente
         final String referer = request.getHeader(REFERER);
-
-        // Log per tipo di elemento
-        log.info(itemType + " with id " + itemId);
 
         // Esegui l'operazione di rimozione in base al tipo (farmaco o cibo)
         Magazzino magazzino = null;

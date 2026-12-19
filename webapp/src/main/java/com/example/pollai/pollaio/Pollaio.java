@@ -50,7 +50,7 @@ public class Pollaio implements Serializable {
       @   ensures this.galline != null && this.quantity == this.galline.size()
       @        && this.utente == utente;
       @*/
-    public Pollaio(final int quantity, final /*@ nullable @*/ List</*@ non_null @*/ Gallina> galline, Utente utente) {
+    public Pollaio(final /*@ nullable @*/ List</*@ non_null @*/ Gallina> galline, Utente utente) {
         List</*@ non_null @*/ Gallina> lista = galline != null ? galline : new ArrayList<>();
         //@ assume lista.size() >= 0;
         this.galline = lista;
